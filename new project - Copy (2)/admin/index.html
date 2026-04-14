@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Admin Dashboard | Smart Ecom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #6366f1; 
+            --bg-color: #f1f5f9;
+            --white: #ffffff;
+            --text-main: #334155;
+            --text-dim: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: white;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+        .sidebar-brand {
+            padding: 0 30px 40px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .sidebar-brand span { color: var(--accent); }
+        .sidebar-nav { flex: 1; }
+        .nav-item {
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 40px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 28px; margin: 0; font-weight: 800; }
+
+        /* Stats Blocks */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .stat-value { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+        .stat-label { font-size: 13px; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Tables & Content */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 24px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h2 { font-size: 18px; margin: 0; font-weight: 700; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f8fafc;
+            padding: 16px 30px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 18px 30px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        tr:last-child td { border-bottom: none; }
+        
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-success { background: #dcfce7; color: #065f46; }
+        .badge-info { background: #e0f2fe; color: #075985; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: #f8fafc; border-color: var(--text-dim); }
+        .btn-danger { background: #fee2e2; color: #991b1b; }
+        .btn-danger:hover { background: #ef4444; color: white; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-family: inherit;
+        }
+
+        /* Export Zone */
+        .export-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .export-card {
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px dashed var(--border);
+            text-align: center;
+        }
+        .export-card h3 { margin-top: 0; font-size: 16px; }
+        .export-card p { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <script src="../database/db.js"></script>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">SMART<span>ADMIN</span></div>
+        <div class="sidebar-nav">
+            <div class="nav-item active" onclick="showTab('dashboard', this)"><span>📊</span> Dashboard</div>
+            <div class="nav-item" onclick="showTab('users', this)"><span>👤</span> Users Management</div>
+            <div class="nav-item" onclick="window.location.href='../users-data.html'"><span>🕵️</span> Detailed User Data</div>
+            <div class="nav-item" onclick="showTab('orders', this)"><span>📦</span> Global Orders</div>
+            <div class="nav-item" onclick="showTab('products', this)"><span>🛍️</span> Products Catalog</div>
+            <div class="nav-item" onclick="showTab('export', this)"><span>📥</span> Excel Export</div>
+        </div>
+        <div class="nav-item" style="margin-top: auto;" onclick="window.location.href='../index.html'"><span>🏠</span> Back to Store</div>
+    </div>
+
+    <main class="main-content">
+        <div class="header">
+            <h1 id="page-title">Admin Insight</h1>
+            <div class="btn btn-outline" onclick="location.reload()">🔄 Refresh System</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="stats-grid" id="stats-grid">
+                <!-- Stats injected here -->
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>Recent System Activity</h2>
+                </div>
+                <div style="padding: 40px; text-align: center; color: var(--text-dim);">
+                    Select a module from the sidebar to manage specific system data.
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="tab-users" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Registered Userbase</h2>
+                    <button class="btn btn-outline" onclick="exportModule('users')">📥 Export Users</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User Name</th>
+                            <th>Email Address</th>
+                            <th>Role</th>
+                            <th>Prime Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="tab-orders" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Global Order Tracking</h2>
+                    <button class="btn btn-outline" onclick="exportModule('orders')">📥 Export Orders</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Buyer</th>
+                            <th>Item</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Tracking</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="tab-products" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>System Catalog</h2>
+                    <button class="btn btn-outline" onclick="exportModule('products')">📥 Export Catalog</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Brand</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Export Tab -->
+        <div id="tab-export" class="tab-content">
+            <div class="export-grid">
+                <div class="export-card">
+                    <h3>User Database</h3>
+                    <p>Download full list of registered customers, sellers, and their roles.</p>
+                    <button class="btn btn-primary" onclick="exportModule('users')">Download Excel (.csv)</button>
+                </div>
+                <div class="export-card">
+                    <h3>Order History</h3>
+                    <p>Comprehensive report of all transactions and order statuses.</p>
+                    <button class="btn btn-primary" onclick="exportModule('orders')">Download Excel (.csv)</button>
+                </div>
+                <div class="export-card">
+                    <h3>Inventory Report</h3>
+                    <p>Complete product catalog including prices, stock, and categories.</p>
+                    <button class="btn btn-primary" onclick="exportModule('products')">Download Excel (.csv)</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshDashboard();
+        });
+
+        function showTab(tabName, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+
+            const titles = { dashboard: 'System Insight', users: 'User Management', orders: 'Global Logistics', products: 'Catalog Management', export: 'Data Export Center' };
+            document.getElementById('page-title').innerText = titles[tabName];
+
+            if (tabName === 'users') renderUsers();
+            if (tabName === 'orders') renderOrders();
+            if (tabName === 'products') renderProducts();
+            if (tabName === 'dashboard') refreshDashboard();
+        }
+
+        function refreshDashboard() {
+            const stats = window.EcomDB.getSystemStats();
+            const grid = document.getElementById('stats-grid');
+            grid.innerHTML = `
+                <div class="stat-card"><div class="stat-value">${stats.totalUsers}</div><div class="stat-label">Users</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.totalSellers}</div><div class="stat-label">Sellers</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.totalOrders}</div><div class="stat-label">Total Orders</div></div>
+                <div class="stat-card"><div class="stat-value">₹${stats.totalRevenue.toLocaleString()}</div><div class="stat-label">Revenue</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.totalProducts}</div><div class="stat-label">Products</div></div>
+            `;
+        }
+
+        function renderUsers() {
+            const users = window.EcomDB.getAllUsers();
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td style="font-weight:700;">${u.name || (u.firstName + ' ' + u.lastName)}</td>
+                    <td>${u.email}</td>
+                    <td><span class="badge ${u.role === 'admin' ? 'badge-info' : 'badge-success'}">${u.role || 'buyer'}</span></td>
+                    <td>${u.primeStatus && u.primeStatus.active ? '👑 Active' : 'Basic'}</td>
+                    <td><button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteUser('${u.email}')">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderOrders() {
+            const users = window.EcomDB.getAllUsers();
+            const tbody = document.getElementById('orders-table-body');
+            let orders = [];
+            users.forEach(u => {
+                if(u.orders) u.orders.forEach(o => orders.push({...o, _userEmail: u.email, _userName: u.name }));
+            });
+            
+            if(!orders.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No orders found.</td></tr>'; return; }
+
+            tbody.innerHTML = orders.map(o => `
+                <tr>
+                    <td>#${o.id || o.orderId}</td>
+                    <td>${o._userName}</td>
+                    <td>${o.title || 'Product'}</td>
+                    <td><span style="font-weight:700; color:#10b981;">₹${(o.price || 0).toLocaleString()}</span></td>
+                    <td><span class="badge badge-warning">${o.status}</span></td>
+                    <td>
+                        <select onchange="window.updateOrderStatus('${o.id || o.orderId}', '${o._userEmail}', this.value)">
+                            <option value="Ordered" ${o.status==='Ordered'?'selected':''}>Ordered</option>
+                            <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
+                            <option value="Out for delivery" ${o.status==='Out for delivery'?'selected':''}>Out for delivery</option>
+                            <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderProducts() {
+            const products = JSON.parse(localStorage.getItem('smartecom_products') || '[]');
+            const tbody = document.getElementById('products-table-body');
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td style="font-weight:600;">${p.name.substring(0,30)}...</td>
+                    <td>${p.category}</td>
+                    <td>${p.brand}</td>
+                    <td>₹${p.price.toLocaleString()}</td>
+                    <td><span class="badge badge-success">${p.inStock ? 'In Stock' : 'Out of Stock'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        window.updateOrderStatus = function(orderId, email, status) {
+            const db = window.EcomDB.getDb();
+            
+            // 1. Update the Buyer's order
+            if(db[email] && db[email].orders) {
+                const idx = db[email].orders.findIndex(o => o.id === orderId || o.orderId === orderId);
+                if(idx !== -1) {
+                    const buyerOrder = db[email].orders[idx];
+                    buyerOrder.status = status;
+
+                    // 2. Automatically sync with the Seller's tracking dashboard
+                    if (buyerOrder.items) {
+                        const sellerEmails = new Set(buyerOrder.items.map(item => item.sellerEmail || item.seller).filter(Boolean));
+                        sellerEmails.forEach(sEmail => {
+                            if (db[sEmail] && db[sEmail].salesOrders) {
+                                const sIdx = db[sEmail].salesOrders.findIndex(so => (so.orderId === orderId || so.id === orderId) && so.buyerEmail === email);
+                                if (sIdx !== -1) {
+                                    db[sEmail].salesOrders[sIdx].status = status;
+                                }
+                            }
+                        });
+                    }
+
+                    window.EcomDB.saveDb(db);
+                    renderOrders(); // Refresh table
+                    alert('Order tracking updated successfully for both Buyer and Seller!');
+                }
+            }
+        };
+
+        function deleteUser(email) {
+            if(confirm(`Are you sure you want to delete user ${email}?`)) {
+                const db = window.EcomDB.getDb();
+                delete db[email];
+                window.EcomDB.saveDb(db);
+                renderUsers();
+            }
+        }
+
+        function exportModule(type) {
+            if (type === 'users') {
+                const users = window.EcomDB.getAllUsers().map(u => ({ Name: u.name, Email: u.email, Role: u.role, Prime: (u.primeStatus && u.primeStatus.active) }));
+                window.EcomDB.exportToCSV(users, 'smartecom_users');
+            } else if (type === 'orders') {
+                const users = window.EcomDB.getAllUsers();
+                let orders = [];
+                users.forEach(u => u.orders && u.orders.forEach(o => orders.push({ OrderID: o.id, Buyer: u.name, Email: u.email, Product: o.title, Price: o.price, Status: o.status, Date: o.placedAt })));
+                window.EcomDB.exportToCSV(orders, 'smartecom_orders');
+            } else if (type === 'products') {
+                const products = JSON.parse(localStorage.getItem('smartecom_products') || '[]');
+                const report = products.map(p => ({ Name: p.name, Category: p.category, Brand: p.brand, Price: p.price, Stock: p.inStock }));
+                window.EcomDB.exportToCSV(report, 'smartecom_inventory');
+            }
+        }
+    </script>
+</body>
+</html>

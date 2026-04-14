@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Prime | SmartEcom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #f8fafc; font-family: 'Inter', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .join-card {
+            background: white; border-radius: 20px; padding: 40px; width: 90%; max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-family: 'Outfit', sans-serif; font-size: 32px; color: #00a8e1; margin: 0 0 10px; }
+        .header p { color: #64748b; margin: 0; font-size: 15px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 14px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 16px; box-sizing: border-box; font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #00a8e1; outline: none; }
+        
+        .plan-options { display: flex; gap: 15px; margin-bottom: 10px; }
+        .plan-card {
+            flex: 1; border: 2px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: all 0.3s;
+        }
+        .plan-card.active { border-color: #00a8e1; background: #f0f9fe; }
+        .plan-card h4 { margin: 0 0 5px; font-family: 'Outfit', sans-serif; font-size: 18px; color: #0f172a; }
+        .plan-card p { margin: 0; color: #64748b; font-size: 14px; }
+        
+        .btn-submit {
+            width: 100%; padding: 16px; background: #f59e0b; color: #111827; border: none; border-radius: 12px;
+            font-weight: 800; font-size: 18px; cursor: pointer; margin-top: 10px; transition: all 0.3s; font-family: 'Outfit', sans-serif;
+        }
+        .btn-submit:hover { background: #d97706; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(245, 158, 11, 0.2); }
+        .cancel-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 14px; }
+        .cancel-link:hover { color: #0f172a; }
+    </style>
+</head>
+<body>
+    <div class="join-card">
+        <div class="header">
+            <h1>Start Your Prime Journey</h1>
+            <p>Unlock fast delivery, exclusive deals, and endless entertainment.</p>
+        </div>
+        
+        <form id="join-prime-form">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="prime-name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="prime-email" placeholder="john@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Select Subscription Plan</label>
+                <div class="plan-options">
+                    <div class="plan-card active" data-plan="Monthly">
+                        <h4>Monthly</h4>
+                        <p>₹299 / month</p>
+                    </div>
+                    <div class="plan-card" data-plan="Yearly">
+                        <h4>Yearly</h4>
+                        <p>₹1499 / year</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">Subscribe Now</button>
+            <a href="../prime/index.html" class="cancel-link">Cancel and go back</a>
+        </form>
+    </div>
+
+    <script>
+        let selectedPlan = 'Monthly';
+        const planCards = document.querySelectorAll('.plan-card');
+        
+        planCards.forEach(card => {
+            card.addEventListener('click', () => {
+                planCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                selectedPlan = card.getAttribute('data-plan');
+            });
+        });
+
+        document.getElementById('join-prime-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('prime-name').value;
+            const email = document.getElementById('prime-email').value;
+            
+            const now = new Date();
+            let expiry = new Date(now);
+            if (selectedPlan === 'Monthly') {
+                expiry.setMonth(expiry.getMonth() + 1);
+            } else {
+                expiry.setFullYear(expiry.getFullYear() + 1);
+            }
+            
+            const primeData = {
+                active: true,
+                name: name,
+                email: email,
+                plan: selectedPlan,
+                joinedDate: now.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}),
+                expiryDate: expiry.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})
+            };
+            
+            const currentEmail = localStorage.getItem('currentUserEmail');
+            let db = JSON.parse(localStorage.getItem('usersDb')) || {};
+            if (currentEmail && db[currentEmail]) {
+                db[currentEmail].primeStatus = primeData;
+                localStorage.setItem('usersDb', JSON.stringify(db));
+            } else {
+                localStorage.setItem('primeStatus', JSON.stringify(primeData));
+            }
+
+            alert("Congratulations! You are now a Prime Member. Next billing is on " + primeData.expiryDate);
+            window.location.href = '../prime/index.html';
+        });
+    </script>
+</body>
+</html>

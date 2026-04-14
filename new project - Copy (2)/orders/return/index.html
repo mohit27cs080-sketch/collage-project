@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Item | Smart Ecom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-hover: #1e293b;
+            --accent: #6366f1; 
+            --accent-hover: #4f46e5;
+            --bg-color: #f1f5f9;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --border: rgba(255, 255, 255, 0.4);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #e0e7ff, #f3e8ff, #ede9fe, #f8fafc);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        main {
+            padding: 50px 15px;
+            max-width: 850px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .breadcrumb {
+            margin-bottom: 30px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .breadcrumb a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+        
+        .return-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.04), 0 5px 15px rgba(0,0,0,0.02);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+        
+        .header-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text; /* standard property for lints */
+        }
+
+        .product-preview {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+        }
+        .product-img {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .product-info h4 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: var(--primary);
+        }
+        .product-info p {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            width: 100%;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--primary);
+        }
+        select, textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255,255,255,0.8);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.6);
+            font-size: 15px;
+            font-weight: 500;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            color: var(--text-main);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+        select:focus, textarea:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../../";</script>
+    <script src="../../navbar.js"></script>
+
+    <main>
+        <div class="breadcrumb">
+            <a href="../index.html">Your Orders</a> &rsaquo; Return or Replace Items
+        </div>
+
+        <div class="return-card">
+            <h1 class="header-title">Choose items to return</h1>
+            
+            <div class="product-preview">
+                <div class="product-img">🎧</div>
+                <div class="product-info">
+                    <h4>Sony WH-CH520 Wireless On-Ear Bluetooth Headphones</h4>
+                    <p>Order # 406-9876543-2109876</p>
+                    
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Why are you returning this?</label>
+                        <select id="return-reason">
+                            <option value="">Choose a response</option>
+                            <option value="defective">Item is defective or doesn't work</option>
+                            <option value="wrong_item">Wrong item was sent</option>
+                            <option value="not_needed">No longer needed</option>
+                            <option value="description">Item doesn't match the description</option>
+                            <option value="missing_parts">Missing parts or accessories</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" id="comments-group" style="display: none;">
+                <label>Comments (Required)</label>
+                <textarea id="return-comments" placeholder="Please describe the issue in detail..."></textarea>
+            </div>
+
+            <button class="btn-submit" id="btn-continue" onclick="submitReturn()">Continue</button>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('return-reason').addEventListener('change', function() {
+            if(this.value !== "") {
+                document.getElementById('comments-group').style.display = 'block';
+            } else {
+                document.getElementById('comments-group').style.display = 'none';
+            }
+        });
+
+        function submitReturn() {
+            const reason = document.getElementById('return-reason').value;
+            if(!reason) {
+                alert("Please select a valid return reason before continuing.");
+                return;
+            }
+            alert("Return request submitted successfully. Our courier pattern will pick it up soon.");
+            window.location.href = "../index.html";
+        }
+    </script>
+</body>
+</html>

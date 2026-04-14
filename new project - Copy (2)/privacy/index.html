@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security & Privacy | SmartEcom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #f8fafc; font-family: 'Inter', sans-serif; }
+        .page-hero {
+            background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+            padding: 60px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInDown 0.8s ease;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 40px;
+            font-weight: 800;
+            margin: 0;
+            position: relative;
+            z-index: 10;
+        }
+        .page-main {
+            max-width: 1000px;
+            margin: -30px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 20;
+        }
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.5);
+            animation: fadeInUp 0.6s ease backwards;
+            animation-delay: 0.2s;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .content-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .content-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .content-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+        .content-card p {
+            font-size: 16px;
+            color: #475569;
+            line-height: 1.6;
+        }
+        
+        .privacy-box {
+            background: #f1f5f9;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .privacy-box h3 {
+            margin: 0 0 10px;
+            font-family: 'Outfit', sans-serif;
+            color: #1e293b;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .privacy-box p {
+            margin: 0 0 15px;
+            font-size: 14px;
+        }
+        .btn-outline {
+            display: inline-block;
+            padding: 10px 20px;
+            border: 2px solid #3b82f6;
+            color: #3b82f6;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+            cursor: pointer;
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: white; border-radius: 16px; padding: 30px;
+            width: 90%; max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: left;
+            position: relative;
+            transform: translateY(20px); transition: transform 0.3s;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-close {
+            position: absolute; top: 20px; right: 20px;
+            font-size: 24px; cursor: pointer; color: #64748b; border: none; background: transparent;
+        }
+        .modal-content h3 { margin: 0 0 20px; font-family: 'Outfit', sans-serif; font-size: 22px; color: #0f172a; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+        .btn-submit {
+            width: 100%; padding: 14px; background: #3b82f6; color: white; border: none; border-radius: 8px;
+            font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; transition: background 0.2s;
+        }
+        .btn-submit:hover { background: #2563eb; }
+
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+        .toggle-row:last-child { border-bottom: none; }
+        .toggle-switch {
+            position: relative; width: 44px; height: 24px; background: #cbd5e1; border-radius: 12px; cursor: pointer; transition: background 0.3s;
+        }
+        .toggle-switch.active { background: #059669; }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: left 0.3s;
+        }
+        .toggle-switch.active::after { left: 22px; }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../";</script>
+    <script src="../navbar.js"></script>
+
+    <div class="page-hero">
+        <h1>Security & Privacy</h1>
+    </div>
+
+    <div class="page-main">
+        <div class="content-card">
+            <div class="content-header">
+                <div class="content-icon">🛡️</div>
+                <h2>Manage Your Privacy & Data</h2>
+                <p>We know that you care how information about you is used and shared. Stay in control of your personal information and security settings.</p>
+            </div>
+            
+            <div class="privacy-box">
+                <h3>🔒 Login & Security</h3>
+                <p>Review active sessions, update your password, or enable two-factor authentication.</p>
+                <button class="btn-outline" onclick="openModal('security-modal')">Review Security Settings</button>
+            </div>
+            
+            <div class="privacy-box">
+                <h3>📋 Data & Permissions</h3>
+                <p>Manage what information you share with us to improve your shopping experience.</p>
+                <button class="btn-outline" onclick="openModal('data-modal')">Manage Data</button>
+            </div>
+            
+            <div class="privacy-box">
+                <h3>📜 Privacy Notice</h3>
+                <p>Read our updated Privacy Notice (April 2026) detailing how Smart Ecom collects and processes your personal data.</p>
+                <button class="btn-outline" onclick="openModal('notice-modal')">Read Full Notice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Modal -->
+    <div class="modal-overlay" id="security-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('security-modal')">&times;</button>
+            <h3>Change Password</h3>
+            <form id="password-form" onsubmit="event.preventDefault(); alert('Password successfully updated!'); closeModal('security-modal');">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" required>
+                </div>
+                <button type="submit" class="btn-submit">Update Password</button>
+            </form>
+            <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+                <h4 style="margin:0 0 10px;">Two-Factor Authentication (2FA)</h4>
+                <div class="toggle-row">
+                    <div>
+                        <strong>Authenticator App</strong>
+                        <div style="font-size:12px; color:#64748b;">Add an extra layer of security.</div>
+                    </div>
+                    <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Modal -->
+    <div class="modal-overlay" id="data-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('data-modal')">&times;</button>
+            <h3>Data Permissions</h3>
+            <div class="toggle-row">
+                <div>
+                    <strong>Personalized Ads</strong>
+                    <div style="font-size:12px; color:#64748b;">Allow us to show curated recommendations.</div>
+                </div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <div class="toggle-row">
+                <div>
+                    <strong>Analytics Tracking</strong>
+                    <div style="font-size:12px; color:#64748b;">Help us improve by sharing usage data.</div>
+                </div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <div class="toggle-row">
+                <div>
+                    <strong>Email Newsletters</strong>
+                    <div style="font-size:12px; color:#64748b;">Receive updates on our latest products.</div>
+                </div>
+                <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <button class="btn-submit" onclick="alert('Data preferences saved successfully!'); closeModal('data-modal');">Save Preferences</button>
+        </div>
+    </div>
+
+    <!-- Notice Modal -->
+    <div class="modal-overlay" id="notice-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('notice-modal')">&times;</button>
+            <h3>Privacy Notice Highlights</h3>
+            <div style="font-size: 14px; line-height: 1.6; color: #475569;">
+                <p><strong>1. Information Gathered:</strong> We collect details you provide, including name, shipping addresses, and payment data, to successfully process your orders.</p>
+                <p><strong>2. Third-Party Sharing:</strong> We do not sell your personal data. We only share it with delivery partners (e.g., couriers) to fulfill your orders.</p>
+                <p><strong>3. Data Security:</strong> Industry-standard encryption safeguards your payment methods. Our compliance aligns with global data security frameworks.</p>
+                <p><strong>4. Your Rights:</strong> You retain the right to delete your data at any time through the Data Permissions tab.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        // Close on outside click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>

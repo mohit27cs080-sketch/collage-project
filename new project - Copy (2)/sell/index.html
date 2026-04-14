@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - SmartEcom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #2874f0;
+            --accent-light: #e8f0fe;
+            --green: #16a34a;
+            --red: #ef4444;
+            --gold: #f59e0b;
+            --text: #111827;
+            --text2: #6b7280;
+            --border: #e5e7eb;
+            --bg: #f3f4f6;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Outfit',sans-serif; }
+        body { background: var(--bg); }
+        a { text-decoration:none; color:inherit; }
+
+        /* NAVBAR PLACEHOLDER */
+        #navbar-container { position:sticky; top:0; z-index:100; }
+
+        /* LAYOUT */
+        .dashboard-wrapper {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media(max-width:900px) { .dashboard-wrapper { grid-template-columns:1fr; } }
+
+        /* SIDEBAR */
+        .dash-sidebar {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            position: sticky;
+            top: 90px;
+        }
+        .seller-profile {
+            background: linear-gradient(135deg, #1e1b4b, #2874f0);
+            padding: 24px;
+            color: white;
+            text-align: center;
+        }
+        .seller-avatar {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 12px;
+            border: 3px solid rgba(255,255,255,0.4);
+        }
+        .seller-name { font-size:18px; font-weight:700; margin-bottom:4px; }
+        .seller-badge {
+            display:inline-block; padding:3px 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius:20px; font-size:12px; font-weight:600;
+        }
+        .dash-nav a {
+            display: flex; align-items: center; gap:10px;
+            padding: 14px 20px;
+            color: var(--text); font-size:14px; font-weight:500;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .dash-nav a:last-child { border-bottom:none; }
+        .dash-nav a:hover, .dash-nav a.active {
+            background: var(--accent-light); color: var(--accent);
+        }
+        .dash-nav a span.icon { font-size:18px; }
+
+        /* STATS CARDS */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media(max-width:600px) { .stats-row { grid-template-columns:1fr 1fr; } }
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform:translateY(-2px); }
+        .stat-icon { font-size:26px; margin-bottom:8px; }
+        .stat-value { font-size:24px; font-weight:800; color:var(--text); }
+        .stat-label { font-size:12px; color:var(--text2); font-weight:500; margin-top:2px; }
+
+        /* SECTION CARD */
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .section-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .section-header h2 { font-size:17px; font-weight:700; color:var(--text); }
+        .section-body { padding: 24px; }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media(max-width:600px) { .form-grid { grid-template-columns:1fr; } }
+        .form-group { display:flex; flex-direction:column; gap:6px; }
+        .form-group.full { grid-column: 1/-1; }
+        label { font-size:13px; font-weight:600; color:var(--text); }
+        .required { color:var(--red); }
+        input, select, textarea {
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size:14px;
+            font-family:'Outfit',sans-serif;
+            color:var(--text);
+            outline:none;
+            transition: all 0.2s;
+            background: #f9fafb;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(40,116,240,0.1);
+        }
+        textarea { resize:vertical; min-height:90px; }
+
+        /* SPECS BUILDER */
+        .specs-builder { display:flex; flex-direction:column; gap:8px; }
+        .spec-row { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:center; }
+        .spec-row input { margin:0; }
+        .btn-remove-spec {
+            width:32px; height:32px;
+            background:var(--red); color:white;
+            border:none; border-radius:8px; cursor:pointer;
+            font-size:18px; display:flex; align-items:center; justify-content:center;
+            flex-shrink:0;
+        }
+        .btn-add-spec {
+            padding:9px 16px;
+            background:var(--accent-light); color:var(--accent);
+            border:1.5px dashed var(--accent);
+            border-radius:8px; cursor:pointer;
+            font-size:13px; font-weight:600; font-family:'Outfit',sans-serif;
+            width:100%; margin-top:4px;
+            transition: all 0.2s;
+        }
+        .btn-add-spec:hover { background:var(--accent); color:white; }
+
+        /* STAR RATING INPUT */
+        .star-input { display:flex; gap:6px; }
+        .star-input span {
+            font-size:28px; cursor:pointer; color:#d1d5db;
+            transition: color 0.15s;
+        }
+        .star-input span.on { color:var(--gold); }
+
+        /* BADGE SELECT */
+        .badge-options { display:flex; gap:8px; flex-wrap:wrap; }
+        .badge-opt {
+            padding:6px 14px; border-radius:20px;
+            border: 2px solid var(--border);
+            font-size:12px; font-weight:700; cursor:pointer;
+            transition: all 0.2s;
+        }
+        .badge-opt[data-val="deal"].selected { background:#ef4444; color:white; border-color:#ef4444; }
+        .badge-opt[data-val="new"].selected { background:#16a34a; color:white; border-color:#16a34a; }
+        .badge-opt[data-val="hot"].selected { background:#f59e0b; color:white; border-color:#f59e0b; }
+        .badge-opt[data-val="prime"].selected { background:#1e1b4b; color:#60a5fa; border-color:#1e1b4b; }
+        .badge-opt[data-val="none"].selected { background:#64748b; color:white; border-color:#64748b; }
+
+        /* IMAGE UPLOAD */
+        .img-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .img-upload-area:hover { border-color:var(--accent); background:var(--accent-light); }
+        .img-upload-area input[type=file] { display:none; }
+        .img-preview-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); gap:10px; margin-top:15px; }
+        .img-preview-item { 
+            width:100%; aspect-ratio:1; border-radius:8px; object-fit:cover; 
+            border:1px solid var(--border); background:#f9fafb;
+        }
+
+        /* BUTTONS */
+        .btn-primary {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #2874f0, #1d4ed8);
+            color: white; border:none; border-radius:12px;
+            font-size:15px; font-weight:700; cursor:pointer;
+            font-family:'Outfit',sans-serif;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn-primary:hover { background:linear-gradient(135deg,#1d4ed8,#1e40af); transform:translateY(-2px); box-shadow:0 6px 20px rgba(40,116,240,0.35); }
+        .btn-secondary {
+            padding: 12px 24px;
+            background:white; color:var(--text2);
+            border:1.5px solid var(--border); border-radius:12px;
+            font-size:13px; font-weight:600; cursor:pointer;
+            font-family:'Outfit',sans-serif; width:100%; margin-bottom:10px;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { border-color:var(--text2); }
+
+        /* PRODUCTS TABLE */
+        .products-table { width:100%; border-collapse:collapse; }
+        .products-table th {
+            padding:12px 14px; text-align:left;
+            font-size:12px; font-weight:700; text-transform:uppercase;
+            color:var(--text2); letter-spacing:0.5px;
+            background:#f9fafb; border-bottom:1px solid var(--border);
+        }
+        .products-table td {
+            padding:14px; border-bottom:1px solid var(--border);
+            font-size:13px; color:var(--text); vertical-align:middle;
+        }
+        .products-table tr:last-child td { border-bottom:none; }
+        .products-table tr:hover td { background:#f9fafb; }
+
+        .prod-thumb { font-size:32px; }
+        .prod-title { font-weight:600; max-width:200px; }
+        .prod-brand { font-size:11px; color:var(--accent); font-weight:700; text-transform:uppercase; }
+        .price-tag { font-weight:800; font-size:15px; }
+        .stock-badge {
+            padding:3px 10px; border-radius:20px;
+            font-size:11px; font-weight:700;
+        }
+        .in-stock { background:#dcfce7; color:var(--green); }
+        .out-stock { background:#fee2e2; color:var(--red); }
+
+        .btn-delete {
+            padding:6px 12px; background:#fee2e2; color:var(--red);
+            border:none; border-radius:6px; cursor:pointer;
+            font-size:12px; font-weight:700; font-family:'Outfit',sans-serif;
+            transition:all 0.2s;
+        }
+        .btn-delete:hover { background:var(--red); color:white; }
+
+        /* TOAST */
+        .toast {
+            position:fixed; bottom:24px; left:50%;
+            transform:translateX(-50%) translateY(20px);
+            background:#1e293b; color:white;
+            padding:12px 24px; border-radius:12px;
+            font-size:14px; font-weight:600; z-index:9999;
+            opacity:0; transition:all 0.3s;
+            box-shadow:0 8px 30px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        /* Section tabs */
+        .tab-btns { display:flex; gap:8px; }
+        .tab-btn {
+            padding:8px 18px;
+            border-radius:8px; border:none; cursor:pointer;
+            font-size:13px; font-weight:600; font-family:'Outfit',sans-serif;
+            background:var(--border); color:var(--text2); transition:all 0.2s;
+        }
+        .tab-btn.active { background:var(--accent); color:white; }
+
+        .tab-panel { display:none; }
+        .tab-panel.active { display:block; }
+
+        .empty-table { text-align:center; padding:40px 20px; color:var(--text2); }
+        .empty-table .icon { font-size:40px; margin-bottom:10px; }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../";</script>
+    <script src="../navbar.js"></script>
+
+    <div class="dashboard-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="dash-sidebar">
+            <div class="seller-profile">
+                <div class="seller-avatar">🏪</div>
+                <div class="seller-name" id="seller-display-name">My Store</div>
+                <span class="seller-badge">⭐ Trusted Seller</span>
+            </div>
+            <nav class="dash-nav">
+                <a href="#" class="active" onclick="switchTab('add',this)"><span class="icon">➕</span> Add Product</a>
+                <a href="#" onclick="switchTab('manage',this)"><span class="icon">📦</span> My Products</a>
+                <a href="#" onclick="switchTab('sales',this)"><span class="icon">💰</span> Recent Sales</a>
+                <a href="../index.html"><span class="icon">🏠</span> Back to Home</a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main>
+            <!-- STATS -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="stat-active">0</div>
+                    <div class="stat-label">Active Listings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏷️</div>
+                    <div class="stat-value" id="stat-categories">1</div>
+                    <div class="stat-label">Categories Listed</div>
+                </div>
+            </div>
+
+            <!-- ADD PRODUCT TAB -->
+            <div class="tab-panel active" id="tab-add">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>➕ Add New Product</h2>
+                        <span style="font-size:12px;color:var(--text2);">All <span style="color:red">*</span> fields required</span>
+                    </div>
+                    <div class="section-body">
+                        <form id="add-product-form" onsubmit="handleSaveProduct(event)">
+                            <div class="form-grid">
+                                <!-- Product Name -->
+                                <div class="form-group full">
+                                    <label>Product Name <span class="required">*</span></label>
+                                    <input type="text" id="p-name" placeholder="e.g. Samsung Galaxy S24 Ultra 5G" required>
+                                </div>
+
+                                <!-- Brand & Category -->
+                                <div class="form-group">
+                                    <label>Brand <span class="required">*</span></label>
+                                    <input type="text" id="p-brand" placeholder="e.g. Samsung, Apple, Redmi" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category <span class="required">*</span></label>
+                                    <select id="p-category" required>
+                                        <option value="mobiles">📱 Mobiles</option>
+                                        <option value="electronics">💻 Electronics</option>
+                                        <option value="fashion">👗 Fashion</option>
+                                        <option value="home-kitchen">🏠 Home & Kitchen</option>
+                                        <option value="appliances">🧺 Appliances</option>
+                                        <option value="beauty-personal-care">💄 Beauty</option>
+                                        <option value="toys">🧸 Toys & Games</option>
+                                        <option value="computers">🖥️ Computers</option>
+                                        <option value="books">📚 Books</option>
+                                        <option value="car-motorbike">🚗 Car & Motorbike</option>
+                                    </select>
+                                </div>
+
+                                <!-- Prices -->
+                                <div class="form-group">
+                                    <label>Selling Price (₹) <span class="required">*</span></label>
+                                    <input type="number" id="p-price" placeholder="e.g. 24999" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Original / MRP (₹)</label>
+                                    <input type="number" id="p-original-price" placeholder="e.g. 34999" min="0">
+                                </div>
+
+                                <!-- Seller & Delivery -->
+                                <div class="form-group">
+                                    <label>Seller / Store Name <span class="required">*</span></label>
+                                    <input type="text" id="p-seller" placeholder="e.g. MyMobile Store" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Delivery Info</label>
+                                    <input type="text" id="p-delivery" placeholder="e.g. FREE Delivery Tomorrow">
+                                </div>
+
+                                <!-- EMI -->
+                                <div class="form-group">
+                                    <label>EMI from (optional)</label>
+                                    <input type="text" id="p-emi" placeholder="e.g. ₹1,249/month">
+                                </div>
+
+                                <!-- Stock -->
+                                <div class="form-group">
+                                    <label>Stock Status</label>
+                                    <select id="p-stock">
+                                        <option value="true">✅ In Stock</option>
+                                        <option value="false">❌ Out of Stock</option>
+                                    </select>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="form-group full">
+                                    <label>Product Description <span class="required">*</span></label>
+                                    <textarea id="p-desc" placeholder="Describe your product in detail — features, materials, highlights..." required></textarea>
+                                </div>
+
+                                <!-- Badge -->
+                                <div class="form-group full">
+                                    <label>Product Badge</label>
+                                    <div class="badge-options" id="badge-options">
+                                        <div class="badge-opt" data-val="none" onclick="selectBadge(this)">None</div>
+                                        <div class="badge-opt" data-val="deal" onclick="selectBadge(this)">🔴 Deal</div>
+                                        <div class="badge-opt" data-val="new" onclick="selectBadge(this)">🟢 New Launch</div>
+                                        <div class="badge-opt" data-val="hot" onclick="selectBadge(this)">🟡 Hot</div>
+                                        <div class="badge-opt" data-val="prime" onclick="selectBadge(this)">👑 Prime</div>
+                                    </div>
+                                    <input type="hidden" id="p-badge" value="none">
+                                    <input type="text" id="p-badge-text" placeholder="Badge label e.g. 'Best Deal'" style="margin-top:8px;">
+                                </div>
+
+                                <!-- Rating -->
+                                <div class="form-group">
+                                    <label>Initial Rating</label>
+                                    <div class="star-input" id="star-input">
+                                        <span onclick="setRating(1)" data-v="1">★</span>
+                                        <span onclick="setRating(2)" data-v="2">★</span>
+                                        <span onclick="setRating(3)" data-v="3">★</span>
+                                        <span onclick="setRating(4)" data-v="4">★</span>
+                                        <span onclick="setRating(5)" data-v="5">★</span>
+                                    </div>
+                                    <input type="hidden" id="p-rating" value="4">
+                                </div>
+
+                                <!-- Rating count -->
+                                <div class="form-group">
+                                    <label>Number of Reviews (approx)</label>
+                                    <input type="number" id="p-rating-count" placeholder="e.g. 250" min="0" value="0">
+                                </div>
+
+                                <!-- Product Image Sections -->
+                                <div class="form-group full">
+                                    <label>Product Image</label>
+                                    <input type="text" id="p-image" placeholder="Paste single main image URL here (e.g. logo or icon)" oninput="updateUnifiedPreview()">
+                                    
+                                    <div class="file-upload-wrapper" onclick="document.getElementById('p-file-main-single').click()" style="margin-top:10px;">
+                                        <div class="file-upload-label">📁 Browse Main Photo from Device</div>
+                                        <input type="file" id="p-file-main-single" class="file-upload-input" accept="image/*" onchange="handleMainSingleFile(event)">
+                                    </div>
+                                </div>
+
+                                <div class="form-group full">
+                                    <label>Product Image URLs <span class="required">*</span></label>
+                                    <textarea id="p-image-url" placeholder="Paste additional image links here (One per line or comma-separated)" oninput="updateUnifiedPreview()" style="min-height:100px;"></textarea>
+                                    <div style="font-size:12px;color:var(--text2);margin-top:4px;margin-bottom:10px;">Paste multiple URLs or browse and select multiple files from your device.</div>
+                                    
+                                    <div class="file-upload-wrapper" onclick="document.getElementById('p-file-unified').click()">
+                                        <div class="file-upload-label">📁 Browse & Add Multiple Photos from Mobile or PC</div>
+                                        <input type="file" id="p-file-unified" class="file-upload-input" accept="image/*" multiple onchange="handleUnifiedFiles(event)">
+                                    </div>
+                                    
+                                    <div id="unified-preview-container" class="image-preview-group" style="margin-top:15px;"></div>
+                                </div>
+
+                                <!-- Offers -->
+                                <div class="form-group full">
+                                    <label>Offers (one per line)</label>
+                                    <textarea id="p-offers" placeholder="Extra 10% off with HDFC Card&#10;No Cost EMI available&#10;Exchange offer up to ₹10,000" style="min-height:70px;"></textarea>
+                                </div>
+
+                                <!-- Dynamic Variations -->
+                                <div class="form-group full">
+                                    <label>Product Variations (e.g. Size, Color, Version)</label>
+                                    <div class="variations-builder" id="variations-builder">
+                                        <div class="variation-row" style="display:grid; grid-template-columns: 1fr 2fr auto; gap:10px; margin-bottom:10px;">
+                                            <input type="text" placeholder="Type (e.g. Size)" class="var-key">
+                                            <input type="text" placeholder="Options (e.g. S, M, L, XL - comma separated)" class="var-vals">
+                                            <button type="button" class="btn-remove-spec" onclick="this.parentElement.remove()">×</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-add-spec" onclick="addVariationRow()">+ Add Variation Type</button>
+                                    <div style="font-size:12px;color:var(--text2);margin-top:4px;">Users can select these options in the product page.</div>
+                                </div>
+
+                                <!-- Specifications -->
+                                <div class="form-group full">
+                                    <label>Key Specifications</label>
+                                    <div class="specs-builder" id="specs-builder">
+                                        <div class="spec-row">
+                                            <input type="text" placeholder="Spec name (e.g. RAM)" class="spec-key">
+                                            <input type="text" placeholder="Value (e.g. 8 GB)" class="spec-val">
+                                            <button type="button" class="btn-remove-spec" onclick="removeSpec(this)">×</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-add-spec" onclick="addSpecRow()">+ Add Specification</button>
+                                </div>
+
+                                <!-- Submit -->
+                                <div class="form-group full" style="padding-top:8px;">
+                                    <button type="submit" class="btn-primary">🚀 Publish Product</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MANAGE PRODUCTS TAB -->
+            <div class="tab-panel" id="tab-manage">
+                <div class="section-card">
+                    <div class="section-header" style="flex-direction:column; align-items:flex-start; gap:15px;">
+                        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                            <h2>📦 My Products</h2>
+                            <button class="tab-btn active" style="background:var(--accent); color:white" onclick="switchTab('add', document.querySelectorAll('.dash-nav a')[0])">+ Add New</button>
+                        </div>
+                        <div class="category-tabs" id="manage-category-tabs" style="display:flex; gap:8px; overflow-x:auto; width:100%; padding-bottom:5px;">
+                            <button class="tab-btn active" onclick="filterManageByCat('all', this)">All</button>
+                            <button class="tab-btn" onclick="filterManageByCat('mobiles', this)">Mobiles</button>
+                            <button class="tab-btn" onclick="filterManageByCat('fashion', this)">Fashion</button>
+                            <button class="tab-btn" onclick="filterManageByCat('electronics', this)">Electronics</button>
+                            <button class="tab-btn" onclick="filterManageByCat('home-kitchen', this)">Home</button>
+                            <button class="tab-btn" onclick="filterManageByCat('beauty-personal-care', this)">Beauty</button>
+                            <button class="tab-btn" onclick="filterManageByCat('toys', this)">Toys</button>
+                        </div>
+                    </div>
+                    <div class="section-body" style="padding:0; overflow-x:auto;">
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Rating</th>
+                                    <th>Stock</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-tbody">
+                                <tr><td colspan="6" class="empty-table"><div class="icon">📦</div><div>No products added yet</div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SALES ORDERS TAB -->
+            <div class="tab-panel" id="tab-sales">
+                <style>
+                    .seller-insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+                    .insight-card { background: linear-gradient(135deg, #1e293b, #0f172a); color: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+                    .insight-card::after { content: ''; position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); border-radius: 50%; }
+                    .insight-value { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+                    .insight-label { font-size: 13px; color: #cbd5e1; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+                    
+                    .order-management-card { background: white; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); overflow: hidden; }
+                    .order-management-header { background: #f8fafc; padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+                    .order-management-body { padding: 20px; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+                    @media(max-width: 768px) { .order-management-body { grid-template-columns: 1fr; } }
+                    .buyer-info-box { background: #f0fdfa; border: 1px dashed #5eead4; padding: 15px; border-radius: 12px; height: 100%; }
+                </style>
+                
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h2>📈 Dashboard & Fulfillments</h2>
+                    <button class="btn-secondary" style="width:auto; margin:0; font-size:12px; padding:8px 16px;" onclick="renderSalesOrders()">🔄 Sync Orders</button>
+                </div>
+                
+                <div class="seller-insights-grid" id="seller-insights-grid"></div>
+
+                <div class="section-card" style="border:none; box-shadow:none; background:transparent;">
+                    <div id="sales-orders-list">
+                        <!-- Orders injected here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =============================================
+        // STATE
+        // =============================================
+        let selectedBadge = 'none';
+        let selectedRating = 4;
+        let currentManageCat = 'all';
+
+        // =============================================
+        // TABS
+        // =============================================
+        function switchTab(tab, el) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            
+            document.querySelectorAll('.dash-nav a').forEach(a => a.classList.remove('active'));
+            el.classList.add('active');
+
+            if (tab === 'manage') renderProductsTable();
+            if (tab === 'sales') renderSalesOrders();
+        }
+
+        function filterManageByCat(cat, el) {
+            currentManageCat = cat;
+            document.querySelectorAll('#manage-category-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderProductsTable();
+        }
+
+        // =============================================
+        // BADGE
+        // =============================================
+        function selectBadge(el) {
+            document.querySelectorAll('.badge-opt').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedBadge = el.getAttribute('data-val');
+            document.getElementById('p-badge').value = selectedBadge;
+        }
+
+        // =============================================
+        // STAR RATING
+        // =============================================
+        function setRating(val) {
+            selectedRating = val;
+            document.getElementById('p-rating').value = val;
+            document.querySelectorAll('#star-input span').forEach(s => {
+                s.classList.toggle('on', parseInt(s.getAttribute('data-v')) <= val);
+            });
+        }
+        setRating(4); // default
+
+        // =============================================
+        // CONSOLIDATED CAMERA/UPLOAD LOGIC
+        // =============================================
+        let mainLocalData = null; // Single base64 for the first field
+        let unifiedImageData = []; // Array of Base64 or URLs for the second field
+
+        function handleMainSingleFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                mainLocalData = e.target.result;
+                document.getElementById('p-image').value = ''; // clear url if file selected
+                updateUnifiedPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUnifiedFiles(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    unifiedImageData.push(e.target.result);
+                    updateUnifiedPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateUnifiedPreview() {
+            const container = document.getElementById('unified-preview-container');
+            const mainUrl = document.getElementById('p-image').value.trim();
+            const urlArea = document.getElementById('p-image-url');
+            const urls = urlArea.value.split(/[\n,]+/).map(u => u.trim()).filter(u => u !== '');
+            
+            let html = '';
+            // Combined View: Main (URL or File) + Uploaded + Additional URLs
+            const allImages = [];
+            const primary = mainLocalData || mainUrl;
+            if (primary) allImages.push(primary);
+            allImages.push(...unifiedImageData);
+            allImages.push(...urls);
+
+            allImages.forEach((src, index) => {
+                const isMain = (index === 0);
+                html += `
+                    <div class="preview-box ${isMain ? 'main-preview' : ''}">
+                        <img src="${src}">
+                        <div class="remove-img" onclick="removeUnifiedImage(${index})">×</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function removeUnifiedImage(index) {
+            const mainInput = document.getElementById('p-image');
+            const primary = mainLocalData || mainInput.value.trim();
+            const urlArea = document.getElementById('p-image-url');
+            const urls = urlArea.value.split(/[\n,]+/).map(u => u.trim()).filter(u => u !== '');
+            
+            // Logic to remove from correct source
+            let currentIdx = 0;
+            if (primary) {
+                if (index === 0) { 
+                    mainLocalData = null; 
+                    mainInput.value = ''; 
+                    updateUnifiedPreview(); 
+                    return; 
+                }
+                currentIdx++;
+            }
+            
+            if (index < currentIdx + unifiedImageData.length) {
+                unifiedImageData.splice(index - currentIdx, 1);
+            } else {
+                const urlIdx = index - currentIdx - unifiedImageData.length;
+                urls.splice(urlIdx, 1);
+                urlArea.value = urls.join('\n');
+            }
+            updateUnifiedPreview();
+        }
+
+        function addVariationRow() {
+            const container = document.getElementById('variations-builder');
+            const row = document.createElement('div');
+            row.className = 'variation-row';
+            row.style.cssText = 'display:grid; grid-template-columns: 1fr 2fr auto; gap:10px; margin-bottom:10px;';
+            row.innerHTML = `
+                <input type="text" placeholder="Type (e.g. Color)" class="var-key">
+                <input type="text" placeholder="Options (e.g. Red, Blue, Green)" class="var-vals">
+                <button type="button" class="btn-remove-spec" onclick="this.parentElement.remove()">×</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function addSpecRow() {
+            const builder = document.getElementById('specs-builder');
+            const row = document.createElement('div');
+            row.className = 'spec-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Spec name (e.g. Display)" class="spec-key">
+                <input type="text" placeholder="Value (e.g. 6.7&quot; AMOLED)" class="spec-val">
+                <button type="button" class="btn-remove-spec" onclick="removeSpec(this)">×</button>
+            `;
+            builder.appendChild(row);
+        }
+
+        function removeSpec(btn) {
+            const rows = document.querySelectorAll('.spec-row');
+            if (rows.length > 1) btn.closest('.spec-row').remove();
+            else showToast('⚠️ At least one spec row needed');
+        }
+        // =============================================
+        // LOCALSTORAGE (Updated for User Db)
+        // =============================================
+        const currentEmail = localStorage.getItem('currentUserEmail');
+        let db = JSON.parse(localStorage.getItem('usersDb')) || {};
+
+        // MIGRATION: Clear redundant sellerProducts from usersDb to free up localStorage space
+        // Previously, we were duplicating the entire catalog inside each user object.
+        (function cleanupStorage() {
+            let changed = false;
+            Object.keys(db).forEach(email => {
+                if (db[email].sellerProducts && db[email].sellerProducts.length > 0) {
+                    delete db[email].sellerProducts;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                try {
+                    localStorage.setItem('usersDb', JSON.stringify(db));
+                    console.log("Storage optimized: Redundant sellerProducts removed.");
+                } catch(e) { console.error("Cleanup failed:", e); }
+            }
+        })();
+
+        const activeUser = currentEmail ? db[currentEmail] : null;
+
+        function getProducts() { 
+            return JSON.parse(localStorage.getItem('smartecom_products') || '[]'); 
+        }
+        function saveProducts(arr) { 
+            localStorage.setItem('smartecom_products', JSON.stringify(arr)); 
+            // IMPORTANT: We no longer duplicate the entire catalog inside db[currentEmail].sellerProducts
+            // This prevents the localStorage limit (5MB) from being hit quickly by double-saving Base64 images.
+        }
+
+        // =============================================
+        // HANDLE SAVE PRODUCT
+        // =============================================
+        function handleSaveProduct(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('p-name').value.trim();
+            const brand = document.getElementById('p-brand').value.trim();
+            const priceInput = document.getElementById('p-price');
+            const price = parseInt(priceInput.value);
+            if (!name || !brand || isNaN(price)) {
+                showToast('⚠️ Please fill Name, Brand, and Price correctly!');
+                if (isNaN(price)) priceInput.style.borderColor = 'red';
+                return;
+            }
+            priceInput.style.borderColor = '';
+
+            const originalPrice = parseInt(document.getElementById('p-original-price').value) || 0;
+            const category = document.getElementById('p-category').value;
+            const seller = document.getElementById('p-seller').value.trim();
+            const delivery = document.getElementById('p-delivery').value.trim();
+            const emi = document.getElementById('p-emi').value.trim();
+            const desc = document.getElementById('p-desc').value.trim();
+            
+            const badge = selectedBadge === 'none' ? '' : selectedBadge;
+            const badgeText = document.getElementById('p-badge-text').value.trim() || (badge === 'deal' ? 'Deal' : badge === 'new' ? 'New' : badge === 'hot' ? 'Hot' : 'Prime');
+            const rating = parseFloat(selectedRating);
+            const ratingCount = parseInt(document.getElementById('p-rating-count').value) || 0;
+            const inStock = document.getElementById('p-stock').value === 'true';
+            const offersRaw = document.getElementById('p-offers').value.trim();
+            const offers = offersRaw ? offersRaw.split('\n').filter(o => o.trim()) : [];
+            const discount = originalPrice > price ? Math.round((1 - price / originalPrice) * 100) : 0;
+
+            // Build specs object
+            const specs = {};
+            document.querySelectorAll('.spec-row').forEach(row => {
+                const k = row.querySelector('.spec-key').value.trim();
+                const v = row.querySelector('.spec-val').value.trim();
+                if (k && v) specs[k] = v;
+            });
+
+            // Build variations object
+            const variations = {};
+            document.querySelectorAll('.variation-row').forEach(row => {
+                const k = row.querySelector('.var-key').value.trim();
+                const vRaw = row.querySelector('.var-vals').value.trim();
+                if (k && vRaw) {
+                    variations[k] = vRaw.split(',').map(x => x.trim()).filter(x => x);
+                }
+            });
+
+            const mainUrl = document.getElementById('p-image').value.trim();
+            const primary = mainLocalData || mainUrl;
+            const urlArea = document.getElementById('p-image-url');
+            const urls = urlArea.value.split(/[\n,]+/).map(u => u.trim()).filter(u => u !== '');
+            const allImages = [];
+            if (primary) allImages.push(primary);
+            allImages.push(...unifiedImageData, ...urls);
+            
+            const finalImageUrl = allImages.length > 0 ? allImages[0] : 'https://via.placeholder.com/400';
+            const finalImageEmoji = primary ? '📦' : (allImages.length > 0 ? '📦' : '📦');
+
+            const product = {
+                id: 'seller-' + Date.now(),
+                sellerEmail: currentEmail || 'guest',
+                name, brand, category, price, originalPrice, discount,
+                seller, delivery, emi, description: desc,
+                imageUrl: finalImageUrl, 
+                images: allImages, 
+                image: finalImageEmoji, 
+                badge, badgeText, rating: 0, ratingCount: 0
+            };
+
+            try {
+                const products = getProducts();
+                products.push(product);
+                saveProducts(products);
+                updateStats();
+
+                // Reset global image data
+                mainLocalData = null;
+                unifiedImageData = [];
+
+                // Reset form and UI
+                e.target.reset();
+                selectedRating = 4; 
+                setRating(4);
+                selectedBadge = 'none';
+                document.querySelectorAll('.badge-opt').forEach(b => b.classList.remove('selected'));
+                document.querySelectorAll('.spec-row:not(:first-child)').forEach(r => r.remove());
+                document.querySelector('.spec-row .spec-key').value = '';
+                document.querySelector('.spec-row .spec-val').value = '';
+                document.getElementById('p-image').value = '';
+                
+                // Refresh preview
+                updateUnifiedPreview();
+
+                showToast('✅ Product published successfully!');
+
+                // Auto switch to manage tab to see product
+                setTimeout(() => switchTab('manage', document.querySelectorAll('.dash-nav a')[1]), 1200);
+            } catch (err) {
+                console.error("Save failed:", err);
+                if (err.name === 'QuotaExceededError' || err.message.toLowerCase().includes('quota')) {
+                    showToast('❌ Storage Full! Please use URLs or fewer photos.', 5000);
+                } else {
+                    showToast('❌ Error publishing product. Please check fields.');
+                }
+            }
+        }
+
+        // =============================================
+        // RENDER TABLE
+        // =============================================
+        function renderProductsTable() {
+            let all = getProducts();
+            const hiddenIds = getHiddenProducts();
+
+            // ISOLATION: ONLY show products that belong to THIS seller
+            let products = all.filter(p => p.sellerEmail === currentEmail);
+            
+            // Filter by hidden
+            products = products.filter(p => !hiddenIds.includes(p.id));
+
+            // If a category is selected, filter by that category
+            if (currentManageCat !== 'all') {
+                products = products.filter(p => p.category === currentManageCat);
+            }
+
+            const tbody = document.getElementById('products-tbody');
+
+            if (!products.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-table"><div class="icon">📦</div><div>No products found in this category.</div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="prod-thumb">${p.image || '📱'}</span>
+                            <div>
+                                <div class="prod-title">${p.name.length > 35 ? p.name.substring(0,35)+'...' : p.name}</div>
+                                <div class="prod-brand">${p.brand}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-transform:capitalize; font-size:12px; color:var(--text2);">${p.category}</td>
+                    <td>
+                        <div class="price-tag">₹${p.price.toLocaleString()}</div>
+                        ${p.discount ? `<div style="font-size:11px;color:var(--green);font-weight:700;">${p.discount}% off</div>` : ''}
+                    </td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:4px;">
+                            <span style="background:var(--green);color:white;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:700;">${p.rating} ★</span>
+                        </div>
+                        <div style="font-size:11px;color:var(--text2);">${p.ratingCount || 0} reviews</div>
+                    </td>
+                    <td><span class="stock-badge ${p.inStock ? 'in-stock' : 'out-stock'}">${p.inStock ? '✅ In Stock' : '❌ Out of Stock'}</span></td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteProduct('${p.id}')">🗑️ Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // =============================================
+        // DELETE PRODUCT
+        // =============================================
+        function deleteProduct(id) {
+            const allProducts = getProducts();
+            const p = allProducts.find(x => x.id === id);
+            
+            if (!confirm('Delete this product? This cannot be undone.')) return;
+            
+            // SECURITY CHECK: Only owner or if it's a system default
+            if (p && p.sellerEmail && p.sellerEmail !== currentEmail) {
+                showToast('❌ Permission denied: You do not own this product.');
+                return;
+            }
+
+            if (!id.startsWith('seller-')) {
+                // It's a system default product, we hide it globally for this user
+                hideProduct(id);
+                showToast('🗑️ Default item hidden from your store');
+                renderProductsTable();
+                updateStats();
+                return;
+            }
+
+            // Otherwise, it's a custom added product, delete from storage
+            let products = getProducts();
+            products = products.filter(p => p.id !== id);
+            saveProducts(products);
+            renderProductsTable();
+            updateStats();
+            showToast('🗑️ Product deleted');
+        }
+
+        // =============================================
+        // STATS UPDATE
+        // =============================================
+        // =============================================
+        // RENDER SALES ORDERS
+        // =============================================
+        // RENDER SALES ORDERS & INSIGHTS
+        // =============================================
+        function renderSalesOrders() {
+            // Re-fetch db strictly for active user to ensure live data
+            let userDb = JSON.parse(localStorage.getItem('usersDb')) || {};
+            const activeUserFresh = userDb[currentEmail];
+            
+            const list = document.getElementById('sales-orders-list');
+            const insightsContainer = document.getElementById('seller-insights-grid');
+            
+            const sales = activeUserFresh ? (activeUserFresh.salesOrders || []) : [];
+            
+            // INSIGHTS CALCULATION
+            let totalRevenue = 0, pendingCount = 0, itemsSold = 0, deliveredCount = 0;
+            sales.forEach(o => {
+                totalRevenue += (o.totalForSeller || 0);
+                o.items.forEach(i => itemsSold += (i.qty || 1));
+                if(o.status === 'Ordered') pendingCount++;
+                if(o.status === 'Delivered') deliveredCount++;
+            });
+
+            insightsContainer.innerHTML = `
+                <div class="insight-card" style="background:linear-gradient(135deg, #10b981, #047857);">
+                    <div class="insight-value">₹${totalRevenue.toLocaleString()}</div>
+                    <div class="insight-label">Gross Revenue</div>
+                </div>
+                <div class="insight-card" style="background:linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                    <div class="insight-value">${sales.length}</div>
+                    <div class="insight-label">Total Orders</div>
+                </div>
+                <div class="insight-card" style="background:linear-gradient(135deg, #f59e0b, #b45309);">
+                    <div class="insight-value">${pendingCount}</div>
+                    <div class="insight-label">Action Required</div>
+                </div>
+                <div class="insight-card" style="background:linear-gradient(135deg, #8b5cf6, #6d28d9);">
+                    <div class="insight-value">${itemsSold}</div>
+                    <div class="insight-label">Units Sold</div>
+                </div>
+            `;
+            
+            if (sales.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-table" style="background:white; border-radius:16px; border:1px dashed var(--border);">
+                        <div class="icon" style="font-size:40px;">📉</div>
+                        <h3 style="margin-top:10px;">No Tracking Data Available</h3>
+                        <p style="font-size:14px; color:var(--text2);">When customers buy your products, they will appear here for fulfillment.</p>
+                    </div>`;
+                return;
+            }
+
+            // ORDER RENDERING (AMAZON SELLER CENTRAL STYLE)
+            list.innerHTML = sales.map(order => {
+                const isDelivered = order.status === 'Delivered';
+                return `
+                <div class="order-management-card">
+                    <div class="order-management-header">
+                        <div>
+                            <div style="font-size:11px; color:var(--text2); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Order ID: #${order.orderId}</div>
+                            <div style="font-size:13px; font-weight:600; margin-top:2px;">Placed on: ${new Date(order.placedAt).toLocaleString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:11px; color:var(--text2); font-weight:700; text-transform:uppercase;">Order Total</div>
+                            <div style="font-size:16px; font-weight:800; color:#10b981;">₹${(order.totalForSeller || 0).toLocaleString()}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-management-body">
+                        <!-- Items Column -->
+                        <div style="display:flex; flex-direction:column; gap:12px;">
+                            <div style="font-size:13px; font-weight:800; text-transform:uppercase; color:var(--text2);">Items to Fulfill</div>
+                            ${order.items.map(item => `
+                                <div style="display:flex; gap:15px; align-items:center; background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0;">
+                                    <div style="font-size:32px; background:white; padding:5px; border-radius:8px; border:1px solid #e2e8f0;">${item.image || '📦'}</div>
+                                    <div style="flex:1;">
+                                        <div style="font-weight:700; font-size:15px; color:var(--text); line-height:1.2; margin-bottom:5px;">${item.name}</div>
+                                        <div style="font-size:13px; color:var(--text2);">Quantity ordered: <b style="color:var(--text);">${item.qty}</b> &nbsp;|&nbsp; SKU Price: ₹${item.price.toLocaleString()}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Action Column & Buyer Details -->
+                        <div style="display:flex; flex-direction:column; gap:15px;">
+                            <div class="buyer-info-box">
+                                <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#0f766e; margin-bottom:8px;">Deliver To:</div>
+                                <div style="font-size:15px; font-weight:800; color:#134e4a; margin-bottom:4px;">👤 ${order.buyerName}</div>
+                                <div style="font-size:13px; color:#115e59; line-height:1.5;">
+                                    <div>📧 ${order.buyerEmail}</div>
+                                    <div style="margin-top:6px;"><b>Delivery Address:</b><br>${order.shippingAddress.address}, ${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.zip}</div>
+                                </div>
+                            </div>
+                            
+                            <div style="background:#fff7ed; border:1px dashed #f97316; padding:15px; border-radius:12px;">
+                                <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#c2410c; margin-bottom:8px;">Update Tracking Status</div>
+                                <select onchange="updateSellerOrderStatus('${order.orderId}', '${order.buyerEmail}', this.value)" 
+                                        style="width:100%; padding:10px 12px; border-radius:8px; border:2px solid ${isDelivered?'#10b981':'#f59e0b'}; font-size:14px; font-weight:700; color:#1e293b; outline:none; cursor:pointer;">
+                                    <option value="Ordered" ${order.status==='Ordered'?'selected':''}>📦 New (Ordered)</option>
+                                    <option value="Shipped" ${order.status==='Shipped'?'selected':''}>🚚 Dispatched / Shipped</option>
+                                    <option value="Out for delivery" ${order.status==='Out for delivery'?'selected':''}>📍 Out for Delivery</option>
+                                    <option value="Delivered" ${order.status==='Delivered'?'selected':''}>✅ Delivered Successfully</option>
+                                </select>
+                                <div style="font-size:11px; margin-top:8px; color:#c2410c;">Status reflects automatically on Buyer's global tracking panel.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;}).join('');
+        }
+
+        window.updateSellerOrderStatus = function(orderId, buyerEmail, status) {
+            let userDb = JSON.parse(localStorage.getItem('usersDb'));
+            if (!userDb || !userDb[currentEmail]) return;
+
+            // 1. Update Seller's Own View
+            const sellerOrderIdx = userDb[currentEmail].salesOrders.findIndex(o => o.orderId === orderId && o.buyerEmail === buyerEmail);
+            if(sellerOrderIdx !== -1) {
+                userDb[currentEmail].salesOrders[sellerOrderIdx].status = status;
+            }
+
+            // 2. Update Buyer's Tracking View Globally (If Buyer is registered)
+            if(buyerEmail && userDb[buyerEmail] && userDb[buyerEmail].orders) {
+                const buyerOrderIdx = userDb[buyerEmail].orders.findIndex(o => (o.orderId === orderId || o.id === orderId));
+                if(buyerOrderIdx !== -1) {
+                    userDb[buyerEmail].orders[buyerOrderIdx].status = status;
+                }
+            }
+
+            localStorage.setItem('usersDb', JSON.stringify(userDb));
+
+            // 3. Update Global smartecom_orders (For Guest checks)
+            try {
+                let globalOrders = JSON.parse(localStorage.getItem('smartecom_orders') || '[]');
+                const gIdx = globalOrders.findIndex(o => o.orderId === orderId || o.id === orderId);
+                if (gIdx !== -1) {
+                    globalOrders[gIdx].status = status;
+                    localStorage.setItem('smartecom_orders', JSON.stringify(globalOrders));
+                }
+            } catch(e) {}
+
+            showToast('✅ Order tracking updated to: ' + status);
+        };
+
+        // Initialize Stats
+        (() => {
+            const products = getProducts();
+            document.getElementById('stat-total').textContent = products.length;
+            document.getElementById('stat-active').textContent = products.filter(p => p.inStock).length;
+            const cats = new Set(products.map(p => p.category));
+            document.getElementById('stat-categories').textContent = cats.size || 0;
+            if (activeUser) document.getElementById('seller-display-name').textContent = activeUser.name + "'s Store";
+        })();
+
+        // =============================================
+        // TOAST
+        // =============================================
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // =============================================
+        // IMAGE PREVIEW
+        // =============================================
+        function updateImagePreviews() {
+            const val = document.getElementById('p-image-url').value.trim();
+            const grid = document.getElementById('img-preview-grid');
+            if (!val) {
+                grid.innerHTML = '';
+                return;
+            }
+            const images = val.split(/[\n,]+/).map(u => u.trim()).filter(u => u && u.startsWith('http'));
+            grid.innerHTML = images.map(src => `<img src="${src}" class="img-preview-item" onerror="this.src='https://placehold.co/100x100?text=Invalid+URL'">`).join('');
+        }
+
+        // =============================================
+        // SELLER NAME from localStorage
+        // =============================================
+        const storedName = activeUser ? activeUser.name : localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-display-name').textContent = storedName + "'s Store";
+        }
+
+        // INIT
+        function initializeFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const cat = params.get('cat');
+            if (cat) {
+                const select = document.getElementById('p-category');
+                if (select) {
+                    select.value = cat;
+                    // Optional: show a small toast or highlight to confirm context
+                    showToast(`📍 Pre-selected Category: ${cat}`);
+                    
+                    // Smooth scroll to form if not already visible
+                    document.getElementById('add-product-form').scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        }
+
+        // =============================================
+        // HIDDEN PRODUCTS (For syncing with defaults)
+        // =============================================
+        function getHiddenProducts() {
+            return JSON.parse(localStorage.getItem('smartecom_hidden_products') || '[]');
+        }
+        function hideProduct(id) {
+            const hidden = getHiddenProducts();
+            if (!hidden.includes(id)) {
+                hidden.push(id);
+                localStorage.setItem('smartecom_hidden_products', JSON.stringify(hidden));
+            }
+        }
+
+        // =============================================
+        // STATS & INIT
+        // =============================================
+        function updateStats() {
+            const all = getProducts();
+            const products = all.filter(p => p.sellerEmail === currentEmail);
+            document.getElementById('stat-total').textContent = products.length;
+            document.getElementById('stat-active').textContent = products.filter(p => (p.inStock !== false)).length;
+            const cats = new Set(products.map(p => p.category));
+            document.getElementById('stat-categories').textContent = cats.size || 0;
+            if (activeUser) document.getElementById('seller-display-name').textContent = activeUser.name + "'s Store";
+        }
+
+        initializeFromURL();
+        updateStats();
+        setRating(4);
+        updateImagePreviews();
+    </script>
+</body>
+</html>

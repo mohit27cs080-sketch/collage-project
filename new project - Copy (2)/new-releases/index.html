@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Releases & Hot Launches | SmartEcom</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        :root {
+            --accent: #7c3aed;
+            --accent-glow: rgba(124, 58, 237, 0.4);
+            --bg-aurora: #ffffff;
+            --text-main: #0f172a;
+            --border-soft: #f1f5f9;
+            --tech-shadow: 0 10px 40px -10px rgba(124, 58, 237, 0.15);
+        }
+
+        body {
+            background: var(--bg-aurora);
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .aurora-layer {
+            position: fixed;
+            top: -10%;
+            right: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* AURORA TECH HERO */
+        .page-hero {
+            background: #fff;
+            padding: 80px 5% 120px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 950;
+            margin-bottom: 20px;
+            letter-spacing: -3px;
+            line-height: 1;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-hero p {
+            font-size: 20px;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+
+        .wrapper {
+            max-width: 1300px;
+            margin: -60px auto 100px;
+            padding: 0 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ========== AURORA TECH CARD ========== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            border: 1px solid var(--border-soft);
+            transition: all 0.6s cubic-bezier(.16, 1, .3, 1);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: var(--tech-shadow);
+        }
+
+        .product-card:hover {
+            transform: translateY(-20px);
+            border-color: var(--accent);
+            box-shadow: 0 40px 80px -20px rgba(124, 58, 237, 0.25);
+        }
+
+        .launch-tag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--text-main);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 11px;
+            z-index: 5;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .image-wrap {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 110px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, white, transparent);
+        }
+
+        .product-body {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-brand {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 25px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .price-current {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .btn-tech {
+            width: 44px;
+            height: 44px;
+            border-radius: 15px;
+            border: none;
+            background: #f1f5f9;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .btn-tech-buy {
+            width: auto;
+            flex-grow: 1;
+            height: 44px;
+            border-radius: 15px;
+            background: var(--accent);
+            color: white;
+            font-weight: 800;
+            font-size: 13px;
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-tech:hover {
+            background: var(--text-main);
+            color: white;
+        }
+
+        .btn-tech-buy:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px var(--accent-glow);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            color: var(--text-main);
+            padding: 22px 35px;
+            border-radius: 20px;
+            font-weight: 800;
+            z-index: 9999;
+            transition: all 0.5s;
+            border: 1px solid var(--border-soft);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.1);
+        }
+
+        .toast.show {
+            bottom: 40px;
+        }
+
+        @media(max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="aurora-layer"></div>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../";</script>
+    <script src="../navbar.js"></script>
+
+    <div id="smooth-content">
+        <div class="page-hero">
+            <div class="hero-title">FRESH <span>DROPS</span></div>
+            <p>Strict Rule: Only items released in the last 24 hours. If it's old, it's gone. Keep it fresh.</p>
+        </div>
+
+        <div class="wrapper">
+            <div class="products-grid" id="grid"></div>
+        </div>
+
+        <div class="modal-overlay" id="product-modal-overlay" onclick="if(event.target===this)closeProductModal()">
+            <div class="product-modal"
+                style="border-radius:40px; overflow:hidden; max-width: 800px; margin: 10vh auto; background: white;">
+                <div class="modal-header"
+                    style="padding:25px 35px; border-bottom:1px solid #f1f5f9; display: flex; justify-content: space-between;">
+                    <span style="font-weight:900; font-size:12px; letter-spacing:3px; color:var(--accent);">AURORA
+                        SPEC</span>
+                    <button class="modal-close" onclick="closeProductModal()"
+                        style="border:none; background:none; cursor:pointer; font-size: 20px;">×</button>
+                </div>
+                <div class="modal-content" id="modal-content-area"></div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast">🚀 Drop added to cart!</div>
+
+        <script>
+            let currentModalProductId = null;
+
+            const products = [
+                { id: "nr-h1", brand: "Samsung", name: "Galaxy Ring (Exclusive Launch Edition)", price: 38999, rating: 4.8, reviews: 250, image: "💍", addedAt: Date.now() - 5000000, desc: "The next frontier in health tracking. Just dropped hours ago." },
+                { id: "nr-h2", brand: "Sony", name: "Sony PS5 Pro Slim Digital Edition", price: 44990, rating: 4.9, reviews: 120, image: "🎮", addedAt: Date.now() - 10000000, desc: "Experience 4K 120Hz gaming in a more compact form factor." },
+                { id: "nr-h3", brand: "Apple", name: "AirPods Max (2nd Gen) with USB-C", price: 54900, rating: 4.7, reviews: 450, image: "🎧", addedAt: Date.now() - 70000000, desc: "Refreshed colors and USB-C charging. The peak of audio drops." },
+                { id: "nr-h10", brand: "Classic", name: "Old Release Product (Hidden)", price: 100, rating: 4.0, reviews: 10, image: "📦", addedAt: Date.now() - 172800000, desc: "This is 2 days old, should be hidden." }
+            ];
+
+            function getStoredProducts() {
+                return JSON.parse(localStorage.getItem('smartecom_products') || '[]');
+            }
+
+            function renderGrid() {
+                const grid = document.getElementById('grid');
+                const sellerProducts = getStoredProducts().map(p => {
+                    if (!p.addedAt) {
+                        const parts = p.id.split('-');
+                        p.addedAt = parts.length > 1 ? parseInt(parts[parts.length - 1]) : Date.now();
+                    }
+                    return p;
+                });
+
+                const now = Date.now();
+                const limit = 86400000;
+                const all = [...products, ...sellerProducts].filter(p => (now - p.addedAt) <= limit);
+
+                grid.innerHTML = all.map(p => `
+                    <div class="product-card" onclick="openProductModal('${p.id}')">
+                        <div class="launch-tag">JUST IN</div>
+                        <div class="image-wrap">${p.image || p.imageUrl || "📦"}</div>
+                        <div class="product-body">
+                            <div class="product-brand">${p.brand || "Fresh Drop"}</div>
+                            <div class="product-name">${p.name}</div>
+                            <div class="price-row" onclick="event.stopPropagation()">
+                                <div class="price-current">₹${p.price.toLocaleString()}</div>
+                                <button class="btn-tech" onclick="addToCart('${p.id}')" style="margin-left:auto;">🛒</button>
+                                <a href="#" class="btn-tech-buy" onclick="buyNow('${p.id}')">BUY NOW</a>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            }
+
+            function openProductModal(id) {
+                const sp = getStoredProducts();
+                const p = sp.find(x => x.id === id) || products.find(x => x.id === id);
+                if (!p) return;
+
+                document.getElementById('modal-content-area').innerHTML = `
+                    <div style="display:flex; height:100%;">
+                        <div style="flex:1; background:#fafafa; display:flex; align-items:center; justify-content:center; font-size:160px;">${p.image || "📦"}</div>
+                        <div style="flex:1; padding:50px;">
+                            <div style="color:var(--accent); font-weight:900; letter-spacing:2px; margin-bottom:10px; font-size:11px;">AURORA RELEASE</div>
+                            <h2 style="font-size:36px; font-weight:900; margin-bottom:20px; line-height:1.1;">${p.name}</h2>
+                            <p style="font-size:16px; color:#64748b; line-height:1.8; margin-bottom:30px;">${p.desc || "The latest technology drop, verified for quality and freshness."}</p>
+                            <div style="font-size:42px; font-weight:900; margin-bottom:40px;">₹${p.price.toLocaleString()}</div>
+                            <div style="display:flex; gap:15px;">
+                                <button class="btn-tech-buy" style="height:64px; font-size:16px;" onclick="addToCart('${p.id}'); closeProductModal();">Secure This Drop</button>
+                                <button class="btn-tech" style="height:64px; width:64px;" onclick="addToCart('${p.id}')">🛒</button>
+                            </div>
+                        </div>
+                    </div>`;
+                document.getElementById('product-modal-overlay').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeProductModal() { document.getElementById('product-modal-overlay').classList.remove('active'); document.body.style.overflow = ''; }
+
+            function addToCart(id) {
+                const sp = getStoredProducts();
+                const p = sp.find(x => x.id === id) || products.find(x => x.id === id);
+                if (!p) return;
+                let cart = JSON.parse(localStorage.getItem('cartItems') || '[]');
+                const ex = cart.find(c => c.id === id);
+                if (ex) { ex.qty = (ex.qty || 1) + 1; }
+                else { cart.push({ ...p, qty: 1 }); }
+                localStorage.setItem('cartItems', JSON.stringify(cart));
+                if (window.syncNavbarState) window.syncNavbarState();
+                showToast('🚀 Drop added to cart!');
+            }
+
+            function buyNow(id) { addToCart(id); setTimeout(() => { window.location.href = '../cart/index.html'; }, 400); }
+            function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+            renderGrid();
+        </script>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Settings | SmartEcom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #f8fafc; font-family: 'Inter', sans-serif; }
+        .page-hero {
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 100%);
+            padding: 60px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInDown 0.8s ease;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 40px;
+            font-weight: 800;
+            margin: 0;
+            position: relative;
+            z-index: 10;
+        }
+        .page-main {
+            max-width: 1000px;
+            margin: -30px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 20;
+        }
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.5);
+            text-align: center;
+            animation: fadeInUp 0.6s ease backwards;
+            animation-delay: 0.2s;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .content-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .content-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+        .content-card p {
+            font-size: 16px;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .payment-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        .payment-method {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        .payment-method.add-new {
+            background: white;
+            border: 2px dashed #94a3b8;
+            cursor: pointer;
+            justify-content: center;
+            color: #3b82f6;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .payment-method.add-new:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        .btn-delete {
+            position: absolute;
+            top: 20px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .btn-delete:hover {
+            background: #fee2e2;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: white; border-radius: 16px; padding: 30px;
+            width: 90%; max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: left;
+            position: relative;
+            transform: translateY(20px); transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-close {
+            position: absolute; top: 20px; right: 20px;
+            font-size: 24px; cursor: pointer; color: #64748b; border: none; background: transparent;
+        }
+        .modal-content h3 { margin: 0 0 20px; font-family: 'Outfit', sans-serif; font-size: 22px; color: #0f172a; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        .btn-submit {
+            width: 100%; padding: 14px; background: #065f46; color: white; border: none; border-radius: 8px;
+            font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; transition: background 0.2s;
+        }
+        .btn-submit:hover { background: #064e3b; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .page-hero { padding: 40px 20px; }
+            .page-hero h1 { font-size: 28px; }
+            .page-main { padding: 0 16px; margin-bottom: 40px; }
+            .content-card { padding: 28px 20px; }
+            .content-card h2 { font-size: 22px; }
+            .content-card p { font-size: 14px; }
+            .payment-list { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .page-hero { padding: 30px 16px; }
+            .page-hero h1 { font-size: 22px; }
+            .content-icon { font-size: 48px; margin-bottom: 14px; }
+            .content-card { padding: 22px 16px; border-radius: 16px; }
+            .content-card h2 { font-size: 18px; margin-bottom: 10px; }
+            .content-card p { font-size: 13px; margin-bottom: 20px; }
+            .form-row { flex-direction: column; gap: 0; }
+            .modal-content { padding: 24px 16px; border-radius: 12px; }
+            .modal-content h3 { font-size: 18px; }
+            .btn-submit { font-size: 14px; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../";</script>
+    <script src="../navbar.js"></script>
+
+    <div class="page-hero">
+        <h1>Payment Settings</h1>
+    </div>
+
+    <div class="page-main">
+        <div class="content-card">
+            <div class="content-icon">💳</div>
+            <h2>Manage Your Payment Methods</h2>
+            <p>Securely add or remove credit cards, debit cards, and bank accounts. Select your default payment method for faster checkout.</p>
+            
+            <div class="payment-list" id="payment-list">
+                <!-- Cards will be injected here via JS -->
+                <div class="payment-method add-new" id="btn-add-card">
+                    + Add a new credit or debit card
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="add-card-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="close-modal">&times;</button>
+            <h3>Add New Card</h3>
+            <form id="add-card-form">
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" id="card-cvv" placeholder="123" maxlength="3" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Name on Card</label>
+                    <input type="text" id="card-name" placeholder="John Doe" required>
+                </div>
+                <button type="submit" class="btn-submit">Save Card</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('add-card-modal');
+        const btnAdd = document.getElementById('btn-add-card');
+        const btnClose = document.getElementById('close-modal');
+        const form = document.getElementById('add-card-form');
+        const paymentList = document.getElementById('payment-list');
+        const cardInput = document.getElementById('card-number');
+
+        // Load cards from usersDb
+        const currentEmail = localStorage.getItem('currentUserEmail');
+        let db = JSON.parse(localStorage.getItem('usersDb')) || {};
+        const activeUser = currentEmail ? db[currentEmail] : null;
+        let savedCards = activeUser ? (activeUser.savedCards || []) : (JSON.parse(localStorage.getItem('savedCards')) || []);
+
+        function saveCardsToDB() {
+            if (activeUser) {
+                db[currentEmail].savedCards = savedCards;
+                localStorage.setItem('usersDb', JSON.stringify(db));
+            } else {
+                localStorage.setItem('savedCards', JSON.stringify(savedCards));
+            }
+        }
+
+        function renderCards() {
+            // Remove existing card elements (keep the add button)
+            const existingCards = paymentList.querySelectorAll('.payment-method:not(.add-new)');
+            existingCards.forEach(e => e.remove());
+
+            savedCards.forEach((card, index) => {
+                const newCardHTML = `
+                    <div class="payment-method">
+                        <div style="font-size: 30px;">💳</div>
+                        <div>
+                            <div style="font-weight: 700; color: #1e293b;">${card.type} **** ${card.last4}</div>
+                            <div style="font-size: 13px; color: #64748b;">Expires ${card.expiry} • ${card.name}</div>
+                        </div>
+                        <button class="btn-delete" title="Delete Card" onclick="deleteCard(${index})">🗑️</button>
+                    </div>
+                `;
+                btnAdd.insertAdjacentHTML('beforebegin', newCardHTML);
+            });
+        }
+
+        window.deleteCard = function(index) {
+            if(confirm("Are you sure you want to remove this card?")) {
+                savedCards.splice(index, 1);
+                saveCardsToDB();
+                renderCards();
+            }
+        };
+
+        // Format card number with spaces
+        cardInput.addEventListener('input', function(e) {
+            let val = e.target.value.replace(/\D/g, '');
+            let formatted = '';
+            for(let i=0; i<val.length; i++) {
+                if(i > 0 && i % 4 === 0) formatted += ' ';
+                formatted += val[i];
+            }
+            e.target.value = formatted;
+        });
+
+        btnAdd.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        btnClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) modal.classList.remove('active');
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const num = cardInput.value.replace(/\s/g, '');
+            if(num.length < 15) { alert("Please enter a valid card number"); return; }
+            
+            const last4 = num.slice(-4);
+            const type = num.startsWith('4') ? 'Visa' : (num.startsWith('5') ? 'MasterCard' : 'Card');
+            const expiry = document.getElementById('card-expiry').value;
+            const name = document.getElementById('card-name').value;
+
+            savedCards.push({ type, last4, expiry, name });
+            saveCardsToDB();
+
+            renderCards();
+            
+            // Close and reset
+            modal.classList.remove('active');
+            form.reset();
+            
+            // Show feedback
+            setTimeout(() => {
+                alert("New card added successfully!");
+            }, 300);
+        });
+
+        // Initialize state
+        renderCards();
+    </script>
+</body>
+</html>

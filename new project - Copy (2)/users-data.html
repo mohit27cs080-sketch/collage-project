@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Users Data Explorer - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #4338ca; 
+            --accent-light: #e0e7ff;
+            --bg-color: #f8fafc;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --purple: #8b5cf6;
+            --orange: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Filter */
+        .search-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+        }
+        .search-bar input:focus { border-color: var(--accent); }
+
+        /* User Cards */
+        .users-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .user-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        
+        .user-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+        .user-header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-avatar {
+            width: 60px; height: 60px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .user-name { font-size: 22px; font-weight: 800; color: var(--primary); }
+        .user-email { font-size: 14px; color: var(--text-dim); font-weight: 500; margin-top: 4px; }
+        .user-role-badge {
+            background: var(--purple);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Detials Grid */
+        .user-details {
+            padding: 25px 30px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .detail-item { display: flex; flex-direction: column; gap: 5px; }
+        .detail-label { font-size: 11px; text-transform: uppercase; color: var(--text-dim); font-weight: 700; letter-spacing: 0.5px; }
+        .detail-value { font-size: 15px; font-weight: 600; color: var(--text-main); word-break: break-all; }
+        
+        /* Password Reveal */
+        .password-val { font-family: monospace; letter-spacing: 1px; color: #ef4444; background: #fee2e2; padding: 2px 8px; border-radius: 6px; }
+
+        /* Tables Container */
+        .tables-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+        }
+        @media(max-width: 1100px) {
+            .tables-container { grid-template-columns: 1fr; }
+            .tables-container > div:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+        }
+        .tables-container > div:first-child { border-right: 1px solid var(--border); }
+
+        .data-section {
+            padding: 30px;
+        }
+        .data-section h3 {
+            font-size: 16px; font-weight: 800; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .data-section h3 span {
+            background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-size: 13px; color: var(--text-dim);
+        }
+
+        /* Lists */
+        .item-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .item-list::-webkit-scrollbar { width: 6px; }
+        .item-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .item-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .list-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .list-card .icon {
+            width: 40px; height: 40px;
+            background: #f8fafc; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .list-card-content { flex: 1; }
+        .list-card-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 4px; line-height: 1.3;}
+        .list-card-sub { font-size: 12px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+        .price-badge { font-weight: 700; color: var(--success); }
+        
+        .empty-state {
+            padding: 30px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 14px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px dashed var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🔐 All Users Details & Activity Data</h1>
+        <a href="admin/index.html" class="back-btn">← Back to Admin Console</a>
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search users by name, email, or mobile..." oninput="renderAllUsers()">
+        </div>
+
+        <div class="users-grid" id="users-container">
+            <!-- User Cards Injected Here -->
+        </div>
+    </div>
+
+    <script src="database/db.js"></script>
+    <script>
+        function formatDateTime(timestamp) {
+            if(!timestamp) return "Unknown time";
+            return new Date(parseInt(timestamp)).toLocaleString('en-IN', {
+                day: 'numeric', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function renderAllUsers() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const container = document.getElementById('users-container');
+            const db = JSON.parse(localStorage.getItem('usersDb')) || {};
+            const allProducts = JSON.parse(localStorage.getItem('smartecom_products')) || [];
+
+            let html = '';
+            const emails = Object.keys(db);
+
+            if(emails.length === 0) {
+                container.innerHTML = `<div class="empty-state">No users registered in the database yet.</div>`;
+                return;
+            }
+
+            emails.forEach(email => {
+                const user = db[email];
+                const nameMatch = (user.name && user.name.toLowerCase().includes(query));
+                const emailMatch = email.toLowerCase().includes(query);
+                const mobileMatch = (user.mobile && user.mobile.includes(query));
+
+                if(query && !nameMatch && !emailMatch && !mobileMatch) return;
+
+                let roleDisplay = 'Buyer';
+                let roleColor = 'var(--purple)';
+                if (user.role === 'both') { roleDisplay = 'Buyer & Seller'; roleColor = '#f59e0b'; }
+                else if (user.role === 'seller') { roleDisplay = 'Seller'; roleColor = '#10b981'; }
+                else if (user.role === 'admin') { roleDisplay = 'Admin'; roleColor = '#3b82f6'; }
+
+                // Orders (Products Bought)
+                let ordersHtml = '';
+                if(user.orders && user.orders.length > 0) {
+                    ordersHtml = user.orders.map(o => `
+                        <li class="list-card">
+                            <div class="icon">📦</div>
+                            <div class="list-card-content">
+                                <div class="list-card-title">${o.title || o.name || 'Product'}</div>
+                                <div class="list-card-sub">
+                                    <span>Date: ${o.placedAt || 'N/A'}</span>
+                                    <span class="price-badge">₹${(o.price || 0).toLocaleString()}</span>
+                                </div>
+                                <div style="font-size:11px; margin-top:4px; color:#8b5cf6; font-weight:600;">Status: ${o.status || 'Ordered'}</div>
+                            </div>
+                        </li>
+                    `).join('');
+                } else {
+                    ordersHtml = `<div class="empty-state">This user has not bought any products.</div>`;
+                }
+
+                // Uploaded Products and Sales Tracker (Only for Sellers)
+                let sellerSectionsHtml = '';
+                if(user.role === 'seller' || user.role === 'both' || user.role === 'admin') {
+                    const uploadedP = allProducts.filter(p => p.sellerEmail === email);
+                    let uploadsHtml = '';
+                    if(uploadedP.length > 0) {
+                        uploadsHtml = uploadedP.map(p => {
+                            let uploadTime = "Unknown";
+                            if(p.id && p.id.startsWith('seller-')) {
+                                const ts = p.id.split('-')[1];
+                                uploadTime = formatDateTime(ts);
+                            }
+                            return `
+                            <li class="list-card">
+                                <div class="icon">${p.image || '📱'}</div>
+                                <div class="list-card-content">
+                                    <div class="list-card-title">${p.name}</div>
+                                    <div class="list-card-sub" style="margin-bottom:4px;">
+                                        <span>Uploaded: ${uploadTime}</span>
+                                        <span class="price-badge">₹${(p.price || 0).toLocaleString()}</span>
+                                    </div>
+                                    <div style="font-size:11px; color:#64748b;">Category: <b>${p.category}</b> | Status: <b>${p.inStock ? 'In Stock' : 'Out of Stock'}</b></div>
+                                </div>
+                                <button onclick="deleteUserProduct('${p.id}')" style="background:#fee2e2; color:#ef4444; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; margin-left:10px; transition:0.2s; white-space:nowrap;" onmouseover="this.style.background='#ef4444';this.style.color='white';" onmouseout="this.style.background='#fee2e2';this.style.color='#ef4444';">🗑 Delete</button>
+                            </li>`;
+                        }).join('');
+                    } else {
+                        uploadsHtml = `<div class="empty-state">This user has not uploaded any products as a seller.</div>`;
+                    }
+
+                    // Sales Orders Received
+                    const salesOrders = user.salesOrders || [];
+                    let salesHtml = '';
+                    if(salesOrders.length > 0) {
+                        salesHtml = salesOrders.map(o => `
+                            <li class="list-card" style="flex-direction:column; align-items:stretch;">
+                                <div style="display:flex; justify-content:space-between; width:100%; align-items:center; margin-bottom:8px;">
+                                    <div style="font-size:14px; font-weight:700; color:var(--primary);">🧾 Order ID: #${o.orderId}</div>
+                                    <div style="font-size:15px; font-weight:800; color:#10b981;">₹${(o.totalForSeller || 0).toLocaleString()}</div>
+                                </div>
+                                <div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">Buyer: <b>${o.buyerName}</b> (${o.buyerEmail})</div>
+                                <div style="display:flex; gap:10px; align-items:center;">
+                                    <div style="font-size:11px; font-weight:700; color:#c2410c;">Track Status:</div>
+                                    <select onchange="updateAdminSellerTracker('${email}', '${o.orderId}', '${o.buyerEmail}', this.value)" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1; outline:none; font-size:12px; font-weight:600; cursor:pointer;">
+                                        <option value="Ordered" ${o.status==='Ordered'?'selected':''}>Ordered</option>
+                                        <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
+                                        <option value="Out for delivery" ${o.status==='Out for delivery'?'selected':''}>Out for delivery</option>
+                                        <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                                    </select>
+                                </div>
+                            </li>
+                        `).join('');
+                    } else {
+                        salesHtml = `<div class="empty-state">No orders received yet.</div>`;
+                    }
+
+                    sellerSectionsHtml = `
+                        <div class="data-section">
+                            <h3>🏪 Products Uploaded <span>${uploadedP.length} Products</span></h3>
+                            <ul class="item-list">${uploadsHtml}</ul>
+                        </div>
+                        <div class="data-section">
+                            <h3>💰 Sales Orders Received <span>${salesOrders.length} Orders</span></h3>
+                            <ul class="item-list">${salesHtml}</ul>
+                        </div>
+                    `;
+                }
+
+                const initial = (user.name || email).charAt(0).toUpperCase();
+
+                html += `
+                <div class="user-card">
+                    <div class="user-header">
+                        <div class="user-header-left">
+                            <div class="user-avatar">${initial}</div>
+                            <div>
+                                <div class="user-name">${user.name || 'No Name'}</div>
+                                <div class="user-email">${email}</div>
+                            </div>
+                        </div>
+                        <div class="user-role-badge" style="background:${roleColor}">${roleDisplay}</div>
+                    </div>
+                    
+                    <div class="user-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Password</span>
+                            <span class="detail-value password-val">${user.password || 'Not Set'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Mobile Number</span>
+                            <span class="detail-value">${user.mobile || 'Not provided'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Address</span>
+                            <span class="detail-value">${user.address || 'No address saved'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Prime Status</span>
+                            <span class="detail-value" style="color: ${user.primeStatus && user.primeStatus.active ? '#f59e0b' : '#64748b'}">
+                                ${user.primeStatus && user.primeStatus.active ? '👑 Active Prime' : 'Normal User'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="tables-container">
+                        <div class="data-section">
+                            <h3>🛒 Products Bought by User <span>${user.orders ? user.orders.length : 0} Orders</span></h3>
+                            <ul class="item-list">${ordersHtml}</ul>
+                        </div>
+                        ${sellerSectionsHtml}
+                    </div>
+                </div>
+                `;
+            });
+
+            if(html === '') {
+                container.innerHTML = `<div class="empty-state">No users match your search query.</div>`;
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        function deleteUserProduct(productId) {
+            if(confirm('Are you sure you want to permanently delete this product? It will be removed globally from the store.')) {
+                let allProducts = JSON.parse(localStorage.getItem('smartecom_products')) || [];
+                allProducts = allProducts.filter(p => p.id !== productId);
+                localStorage.setItem('smartecom_products', JSON.stringify(allProducts));
+                renderAllUsers();
+                window.dispatchEvent(new Event('storage')); // Notify other tabs
+            }
+        }
+
+        window.updateAdminSellerTracker = function(sellerEmail, orderId, buyerEmail, status) {
+            let userDb = JSON.parse(localStorage.getItem('usersDb'));
+            if (!userDb || !userDb[sellerEmail]) return;
+
+            // 1. Update Seller's Own View
+            const sellerOrderIdx = userDb[sellerEmail].salesOrders.findIndex(o => o.orderId === orderId && o.buyerEmail === buyerEmail);
+            if(sellerOrderIdx !== -1) {
+                userDb[sellerEmail].salesOrders[sellerOrderIdx].status = status;
+            }
+
+            // 2. Update Buyer's Tracking View Globally (if registered)
+            if(buyerEmail && userDb[buyerEmail] && userDb[buyerEmail].orders) {
+                const buyerOrderIdx = userDb[buyerEmail].orders.findIndex(o => (o.orderId === orderId || o.id === orderId));
+                if(buyerOrderIdx !== -1) {
+                    userDb[buyerEmail].orders[buyerOrderIdx].status = status;
+                }
+            }
+            
+            localStorage.setItem('usersDb', JSON.stringify(userDb));
+
+            // 3. Update guest/global orders tracking view
+            try {
+                let globalOrders = JSON.parse(localStorage.getItem('smartecom_orders') || '[]');
+                const gIdx = globalOrders.findIndex(o => o.id === orderId || o.orderId === orderId);
+                if(gIdx !== -1) {
+                    globalOrders[gIdx].status = status;
+                    localStorage.setItem('smartecom_orders', JSON.stringify(globalOrders));
+                }
+            } catch(e) {}
+
+            renderAllUsers(); // Refresh the DOM immediately
+            window.dispatchEvent(new Event('storage')); // Sync to other tabs
+        };
+
+        // Init & Auto-Sync
+        document.addEventListener('DOMContentLoaded', renderAllUsers);
+        window.addEventListener('focus', renderAllUsers);
+        window.addEventListener('storage', renderAllUsers);
+    </script>
+</body>
+</html>

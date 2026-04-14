@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computers & Accessories - SmartEcom | High Performance Gear</title>
+    <meta name="description" content="Upgrade your workspace with the latest computers, laptops, and professional accessories.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../";</script>
+    <script src="../navbar.js"></script>
+
+    <div id="smooth-content">
+        <div class="page-banner" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #334155 70%, #475569 100%);">
+            <div class="page-banner-inner">
+                <div>
+                    <h1>💻 Computers & <span class="highlight">Accessories</span></h1>
+                    <p>Power your productivity with next-gen technology</p>
+                </div>
+                <div class="banner-stats">
+                    <div class="banner-stat"><div class="banner-stat-num" id="product-count-label">0</div><div class="banner-stat-label">Items</div></div>
+                    <div class="banner-stat"><div class="banner-stat-num">Ultra<span> Fast</span></div><div class="banner-stat-label">Stock Arriving</div></div>
+                    <div class="banner-stat"><div class="banner-stat-num">Tech<span> Support</span></div><div class="banner-stat-label">24/7 Assistance</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-wrapper">
+            <div class="breadcrumb"><a href="../index.html">Home</a><span>›</span><span>Computers</span></div>
+            <div class="sort-bar">
+                <div class="sort-bar-left">Showing <b id="result-count-text">all results</b></div>
+                <select class="sort-select" id="sort-select" onchange="applySortFilter()">
+                    <option value="default">Sort: Featured</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Top Rated</option>
+                    <option value="discount">Best Discount</option>
+                </select>
+            </div>
+            <div class="filter-tags" id="filter-tags">
+                <div class="tag-pill active" onclick="filterByBrand('all',this)">All</div>
+            </div>
+            <div class="products-grid" id="products-grid"></div>
+        </div>
+
+        <div class="modal-overlay" id="product-modal-overlay" onclick="handleModalOverlayClick(event)">
+            <div class="product-modal" id="product-modal">
+                <div class="modal-header">
+                    <span style="font-weight:800;font-size:16px;">Product Details</span>
+                    <button class="modal-close" onclick="closeProductModal()">×</button>
+                </div>
+                <div class="modal-content" id="modal-content-area"></div>
+                <div class="reviews-section" id="modal-reviews-section"></div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <script>
+            let allProducts = [], filteredProducts = [], currentBrandFilter = 'all', currentSort = 'default';
+            let currentModalProductId = null;
+            let selectedVariations = {};
+
+            function getStoredProducts() { return JSON.parse(localStorage.getItem('smartecom_products') || '[]'); }
+            function getHiddenProducts() { return JSON.parse(localStorage.getItem('smartecom_hidden_products') || '[]'); }
+            function getCartItems() { return JSON.parse(localStorage.getItem('cartItems') || '[]'); }
+            
+            function loadProducts() {
+                const hiddenIds = getHiddenProducts();
+                const defaults = (window.ECOM_CATALOG && window.ECOM_CATALOG.computers) ? window.ECOM_CATALOG.computers : [];
+                const activeDefaults = defaults.filter(p => !hiddenIds.includes(p.id));
+                const sp = getStoredProducts().filter(p => p.category === 'computers' && !hiddenIds.includes(p.id));
+                allProducts = [...activeDefaults, ...sp];
+                buildBrandFilters(); applyFilter();
+            }
+
+            function buildBrandFilters() {
+                const brands = [...new Set(allProducts.map(p => p.brand))];
+                const c = document.getElementById('filter-tags');
+                if(!c) return;
+                c.innerHTML = `<div class="tag-pill active" onclick="filterByBrand('all',this)">All (${allProducts.length})</div>`;
+                brands.forEach(b => {
+                    const n = allProducts.filter(p => p.brand === b).length;
+                    c.innerHTML += `<div class="tag-pill" onclick="filterByBrand('${b}',this)">${b} (${n})</div>`;
+                });
+            }
+
+            function filterByBrand(b, el) {
+                currentBrandFilter = b;
+                document.querySelectorAll('.tag-pill').forEach(p => p.classList.remove('active'));
+                el.classList.add('active'); applyFilter();
+            }
+
+            function applySortFilter() { currentSort = document.getElementById('sort-select').value; applyFilter(); }
+
+            function applyFilter() {
+                filteredProducts = currentBrandFilter === 'all' ? [...allProducts] : allProducts.filter(p => p.brand === currentBrandFilter);
+                if (currentSort === 'price-low') filteredProducts.sort((a, b) => a.price - b.price);
+                else if (currentSort === 'price-high') filteredProducts.sort((a, b) => b.price - a.price);
+                else if (currentSort === 'rating') filteredProducts.sort((a, b) => (b.rating||0) - (a.rating||0));
+                else if (currentSort === 'discount') filteredProducts.sort((a, b) => (b.discount||0) - (a.discount||0));
+                renderProducts();
+            }
+
+            function getAvgRating(p) {
+                const reviews = JSON.parse(localStorage.getItem('reviews_' + p.id) || '[]');
+                if (!reviews.length) return p.rating || 4.2;
+                const total = reviews.reduce((s, r) => s + r.stars, 0);
+                return Math.round((( (p.rating || 4.2) * (p.ratingCount || 10) + total) / ((p.ratingCount || 10) + reviews.length)) * 10) / 10;
+            }
+
+            function getTotalReviews(p) { return (p.ratingCount || 10) + JSON.parse(localStorage.getItem('reviews_' + p.id) || '[]').length; }
+
+            function renderProducts() {
+                const grid = document.getElementById('products-grid');
+                if(!grid) return;
+                document.getElementById('product-count-label').textContent = filteredProducts.length;
+                document.getElementById('result-count-text').innerHTML = `<b>${filteredProducts.length} results</b>`;
+                
+                if (!filteredProducts.length) {
+                    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1; padding:60px; text-align:center; background:white; border-radius:20px; border:2px dashed #cbd5e1;">
+                        <div style="font-size:50px; margin-bottom:15px;">💻</div>
+                        <h3>No computers found</h3>
+                        <p>Try searching for a different brand or category.</p>
+                    </div>`;
+                    return;
+                }
+
+                grid.innerHTML = filteredProducts.map((p, i) => `
+                <div class="product-card" style="animation-delay:${i * 0.05}s" onclick="openProductModal('${p.id}')">
+                    ${p.badge ? `<span class="product-badge badge-${p.badge}">${p.badgeText}</span>` : ''}
+                    <button class="wishlist-btn" onclick="toggleWishlist(event,'${p.id}')" id="wish-${p.id}">♡</button>
+                    <div class="product-image-wrap">
+                        ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}">` : `<div class="product-no-img" style="font-size:60px">${p.image || '💻'}</div>`}
+                    </div>
+                    <div class="product-body">
+                        <div class="product-brand">${p.brand}</div>
+                        <div class="product-name">${p.name}</div>
+                        <div class="rating-row">
+                            <span class="rating-chip">${getAvgRating(p)} ★</span>
+                            <span class="rating-count">(${getTotalReviews(p).toLocaleString()})</span>
+                        </div>
+                        <div class="price-row">
+                            <span class="price-current">₹${p.price.toLocaleString()}</span>
+                            ${p.originalPrice ? `<span class="price-original">₹${p.originalPrice.toLocaleString()}</span>` : ''}
+                            ${p.discount ? `<span class="price-discount">${p.discount}% off</span>` : ''}
+                        </div>
+                        <div class="delivery-tag">🚚 FREE Delivery tomorrow</div>
+                        <div class="product-actions" onclick="event.stopPropagation()">
+                            <button class="btn-cart btn-add-cart" onclick="addToCart('${p.id}')">Add to Cart</button>
+                            <button class="btn-cart btn-buy-now" onclick="buyNow('${p.id}')">Buy Now</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+                updateWishlistState();
+            }
+
+            function toggleWishlist(e, id) {
+                e.stopPropagation();
+                let wl = JSON.parse(localStorage.getItem('wishlist') || '[]');
+                const btn = document.getElementById('wish-' + id);
+                if (wl.includes(id)) {
+                    wl = wl.filter(w => w !== id);
+                    btn.textContent = '♡';
+                    btn.classList.remove('wishlisted');
+                } else {
+                    wl.push(id);
+                    btn.textContent = '♥';
+                    btn.classList.add('wishlisted');
+                }
+                localStorage.setItem('wishlist', JSON.stringify(wl));
+            }
+
+            function updateWishlistState() {
+                const wl = JSON.parse(localStorage.getItem('wishlist') || '[]');
+                wl.forEach(id => {
+                    const b = document.getElementById('wish-' + id);
+                    if (b) { b.textContent = '♥'; b.classList.add('wishlisted'); }
+                });
+            }
+
+            function addToCart(id) {
+                const p = allProducts.find(x => x.id === id); if (!p) return;
+                let variations = null;
+                if (id === currentModalProductId) variations = { ...selectedVariations };
+                let cart = JSON.parse(localStorage.getItem('cartItems') || '[]'); 
+                const cartItemId = id + (variations ? '-' + Object.values(variations).join('-') : '');
+                const ex = cart.find(c => (c.cartItemId || c.id) === cartItemId);
+                if (ex) { ex.qty = (ex.qty || 1) + 1; showToast('✅ Updated Qty!'); }
+                else { cart.push({ ...p, id: id, cartItemId: cartItemId, qty: 1, selectedVariations: variations }); showToast(`🛒 Added to Cart`); }
+                localStorage.setItem('cartItems', JSON.stringify(cart));
+                document.querySelectorAll('.cart-count').forEach(el => el.textContent = cart.length);
+            }
+
+            function buyNow(id) { addToCart(id); setTimeout(() => { window.location.href = '../cart/index.html'; }, 600); }
+
+            function openProductModal(id) {
+                const p = allProducts.find(x => x.id === id); if (!p) return;
+                currentModalProductId = id; 
+                selectedVariations = {};
+                if (p.variations) Object.keys(p.variations).forEach(k => selectedVariations[k] = p.variations[k][0]);
+                
+                const ca = document.getElementById('modal-content-area');
+                const avgR = getAvgRating(p), totalR = getTotalReviews(p);
+                const allImgs = p.images && p.images.length ? p.images : (p.imageUrl ? [p.imageUrl] : []);
+                if (p.imageUrl && !allImgs.includes(p.imageUrl)) allImgs.unshift(p.imageUrl);
+                
+                const mainImgHtml = `<div class="modal-main-img" id="modal-main-box">${allImgs.length?`<img src="${allImgs[0]}" id="modal-main-img-el" alt="${p.name}">`:`<div class="modal-no-img" style="font-size:100px">${p.image||'💻'}</div>`}</div>`;
+                const thumbHtml = allImgs.length>1?`<div class="modal-thumbs-row">${allImgs.map((img,idx)=>`<div class="modal-thumb ${idx===0?'active':''}" onclick="switchModalImage('${img}', this)"><img src="${img}" alt="thumb"></div>`).join('')}</div>`:'';
+                
+                let varsHtml = '';
+                if (p.variations) {
+                    Object.entries(p.variations).forEach(([k, vals]) => {
+                        varsHtml += `<div class="variation-label">Select ${k}</div><div class="v-chips-container">${vals.map(v => `<div class="v-chip ${selectedVariations[k] === v ? 'active' : ''}" onclick="selectVariation('${k}', '${v}', this)">${v}</div>`).join('')}</div>`;
+                    });
+                }
+
+                ca.className = 'modal-content-premium';
+                ca.innerHTML = `
+                    <div class="modal-left">${mainImgHtml}${thumbHtml}</div>
+                    <div class="modal-right">
+                        <div style="font-size:13px; color:#6366f1; font-weight:800; text-transform:uppercase; margin-bottom:4px;">${p.brand}</div>
+                        <h2 style="font-size:26px; font-weight:800; color:#1e293b; margin-bottom:12px;">${p.name}</h2>
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+                            <span style="background:#10b981; color:white; padding:4px 10px; border-radius:8px; font-size:14px; font-weight:700;">${avgR} ★</span>
+                            <span style="font-size:14px; color:#64748b;">${totalR.toLocaleString()} reviews</span>
+                        </div>
+                        <div class="modal-price-wrap">
+                            <span class="modal-price-main">₹${p.price.toLocaleString()}</span>
+                            ${p.originalPrice?`<span class="modal-price-orig">₹${p.originalPrice.toLocaleString()}</span>`:''}
+                            ${p.discount?`<span class="modal-price-tag">${p.discount}% off</span>`:''}
+                        </div>
+                        <div class="seller-box"><span>🏬 Sold by: <b>${p.seller || 'SmartEcom Tech Store'}</b></span></div>
+                        ${varsHtml}
+                        <div class="variation-label">Specifications:</div>
+                        <table class="specs-table">
+                            ${Object.entries(p.specs || { 'Model':'Generic Tech' }).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+                        </table>
+                        <div class="variation-label" style="margin-top:20px;">Description:</div>
+                        <p style="font-size:14px; color:#4b5563; line-height:1.7; margin-bottom:20px;">${p.description || 'High-performance computing device for professionals and gamers alike.'}</p>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                            <button class="btn-modal" onclick="addToCart('${p.id}'); closeProductModal();" style="background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#78350f; border-radius:12px; border:none; padding:12px; font-weight:700; cursor:pointer;">Add to Cart</button>
+                            <button class="btn-modal" onclick="buyNow('${p.id}')" style="background:#6366f1; color:white; border-radius:12px; border:none; padding:12px; font-weight:700; cursor:pointer;">Buy Now</button>
+                        </div>
+                    </div>`;
+                
+                renderReviewsSection(p);
+                document.getElementById('product-modal-overlay').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function selectVariation(k,v,el) {
+                selectedVariations[k] = v;
+                el.parentElement.querySelectorAll('.v-chip').forEach(c => c.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            function switchModalImage(src, el) {
+                document.getElementById('modal-main-img-el').src = src;
+                document.querySelectorAll('.modal-thumb').forEach(t => t.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            function renderReviewsSection(p) {
+                const rs = document.getElementById('modal-reviews-section');
+                const reviews = JSON.parse(localStorage.getItem('reviews_' + p.id) || '[]');
+                rs.innerHTML = `<h3>Customer Reviews</h3>
+                    <div class="rate-widget">
+                        <h5>⭐ Rate this product</h5>
+                        <div class="star-input" id="star-input">${[1,2,3,4,5].map(v => `<span class="si" data-val="${v}" onclick="setRating(${v})">★</span>`).join('')}</div>
+                        <div class="review-input-area">
+                            <input type="text" id="review-name" placeholder="Your Name">
+                            <input type="text" id="review-title" placeholder="Review Title">
+                            <textarea id="review-text" placeholder="Share your tech experience..."></textarea>
+                            <button class="submit-review-btn" onclick="submitReview('${p.id}')">Post Review</button>
+                        </div>
+                    </div>` + (reviews.length ? `<div class="reviews-list">${reviews.map(r => `<div class="review-card"><b>${r.name}</b><div style="color:#f59e0b;">${'★'.repeat(r.stars)}</div><p>${r.text}</p></div>`).join('')}</div>` : '<p style="text-align:center; color:#64748b;">No reviews yet.</p>');
+            }
+
+            function setRating(v) { document.querySelectorAll('#star-input .si').forEach(s => s.classList.toggle('active', s.dataset.val <= v)); }
+            
+            function submitReview(id) {
+                const n = document.getElementById('review-name').value.trim();
+                const t = document.getElementById('review-title').value.trim();
+                const tx = document.getElementById('review-text').value.trim();
+                if(!n || !tx) { showToast('⚠️ Name and review text required'); return; }
+                const r = JSON.parse(localStorage.getItem('reviews_' + id) || '[]');
+                r.push({ name: n, title: t, text: tx, stars: 5, date: new Date().toLocaleDateString() });
+                localStorage.setItem('reviews_' + id, JSON.stringify(r));
+                loadProducts(); openProductModal(id); showToast('✅ Review submitted');
+            }
+
+            function closeProductModal() { document.getElementById('product-modal-overlay').classList.remove('active'); document.body.style.overflow = ''; }
+            function handleModalOverlayClick(e) { if (e.target.id === 'product-modal-overlay') closeProductModal(); }
+            function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+            loadProducts();
+            (() => { const c = JSON.parse(localStorage.getItem('cartItems') || '[]'); document.querySelectorAll('.cart-count').forEach(el => el.textContent = c.length); })();
+        </script>
+    </div>
+</body>
+</html>

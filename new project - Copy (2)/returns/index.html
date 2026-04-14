@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Returns & Refunds | SmartEcom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #f8fafc; font-family: 'Inter', sans-serif; }
+        .page-hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+            padding: 60px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInDown 0.8s ease;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 40px;
+            font-weight: 800;
+            margin: 0;
+            position: relative;
+            z-index: 10;
+        }
+        .page-main {
+            max-width: 1000px;
+            margin: -30px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 20;
+        }
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.5);
+            text-align: center;
+            animation: fadeInUp 0.6s ease backwards;
+            animation-delay: 0.2s;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .content-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .content-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+        .content-card p {
+            font-size: 16px;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .action-btn {
+            display: inline-block;
+            padding: 14px 36px;
+            background: linear-gradient(135deg, #2874f0, #1d4ed8);
+            color: white;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 6px 15px rgba(40, 116, 240, 0.3);
+            font-family: 'Outfit', sans-serif;
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 116, 240, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../";</script>
+    <script src="../navbar.js"></script>
+
+    <div class="page-hero">
+        <h1>Returns & Refunds</h1>
+    </div>
+
+    <div class="page-main">
+        <div class="content-card">
+            <div class="content-icon">↩️</div>
+            <h2>Start a Return or Check Refund Status</h2>
+            <p>We want you to be completely satisfied with your purchase. If you need to return an item, you have 30 days from the date of delivery. Select an order to begin a return or check on an existing refund.</p>
+            <a href="../orders/index.html" class="action-btn">Go to Your Orders</a>
+        </div>
+    </div>
+</body>
+</html>

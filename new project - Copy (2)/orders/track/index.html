@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | SmartEcom</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #2874f0;
+            --green: #16a34a;
+            --red: #ef4444;
+            --gold: #f59e0b;
+            --text: #111827;
+            --text2: #6b7280;
+            --border: #e5e7eb;
+            --bg: #f3f4f6;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Outfit',sans-serif; }
+        body {
+            background: linear-gradient(-45deg, #e0e7ff, #f3e8ff, #ede9fe, #f8fafc);
+            background-size: 400% 400%;
+            animation: bgAnim 14s ease infinite;
+            min-height: 100vh;
+        }
+        @keyframes bgAnim {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        a { text-decoration:none; color:inherit; }
+
+        main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 16px 60px;
+            animation: fadeUp 0.5s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(16px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* BREADCRUMB */
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--text2);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .breadcrumb a { color: var(--accent); font-weight:600; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        /* GLASS CARD */
+        .glass {
+            background: rgba(255,255,255,0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,0.85);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+            padding: 36px;
+            margin-bottom: 20px;
+        }
+
+        /* ORDER META HEADER */
+        .order-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .meta-block { display:flex; flex-direction:column; gap:3px; }
+        .meta-label { font-size:11px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px; }
+        .meta-value { font-size:15px; font-weight:700; color:var(--text); }
+
+        /* CURRENT STATUS BIG */
+        .status-hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding: 22px 24px;
+            border-radius: 16px;
+            background: white;
+            border: 1px solid var(--border);
+        }
+        .status-icon-big { font-size:48px; flex-shrink:0; }
+        .status-hero-text h2 { font-size:22px; font-weight:800; color:var(--text); margin-bottom:4px; }
+        .status-hero-text p  { font-size:14px; color:var(--text2); line-height:1.5; }
+        .status-badge-big {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:6px 16px; border-radius:20px;
+            font-size:13px; font-weight:700;
+            margin-top:8px;
+        }
+
+        /* TIMELINE */
+        .timeline-wrap {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 32px;
+        }
+        /* Vertical line */
+        .timeline-wrap::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: var(--border);
+            border-radius: 3px;
+        }
+        /* Progress fill */
+        .timeline-progress-line {
+            position: absolute;
+            left: 14px;
+            top: 8px;
+            width: 3px;
+            border-radius: 3px;
+            background: linear-gradient(to bottom, var(--green), #22c55e);
+            transition: height 1s ease;
+        }
+
+        .timeline-step {
+            position: relative;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .timeline-step:last-child { margin-bottom: 0; }
+
+        /* Dot */
+        .step-dot {
+            position: absolute;
+            left: -40px;
+            top: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 3px solid var(--border);
+            background: white;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            transition: all 0.4s ease;
+            flex-shrink: 0;
+        }
+        .step-dot.done {
+            background: var(--green);
+            border-color: var(--green);
+            box-shadow: 0 0 0 4px rgba(22,163,74,0.15);
+            color: white;
+        }
+        .step-dot.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 5px rgba(40,116,240,0.15);
+            animation: pulse 1.8s ease-in-out infinite;
+            color: white;
+        }
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 4px rgba(40,116,240,0.15); }
+            50%      { box-shadow: 0 0 0 8px rgba(40,116,240,0.08); }
+        }
+        .step-dot.pending {
+            background: white;
+            border-color: #d1d5db;
+        }
+
+        /* Step content */
+        .step-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+        .step-title.pending { color: #9ca3af; }
+        .step-date {
+            font-size: 13px;
+            color: var(--text2);
+            font-weight: 500;
+        }
+        .step-sublabel {
+            font-size: 12px;
+            color: var(--text2);
+            margin-top: 2px;
+        }
+        /* "Current" chip */
+        .step-current-chip {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* ITEMS SECTION */
+        .items-section { margin-bottom: 20px; }
+        .section-title { font-size:15px; font-weight:700; color:var(--text); margin-bottom:12px; }
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+        .item-emoji { font-size:36px; flex-shrink:0; }
+        .item-name { font-size:14px; font-weight:600; color:var(--text); line-height:1.4; }
+        .item-meta { font-size:12px; color:var(--text2); margin-top:2px; }
+        .item-price { margin-left:auto; font-size:16px; font-weight:800; color:var(--text); flex-shrink:0; }
+
+        /* DELIVERY ADDRESS */
+        .address-card {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 18px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+        .address-icon { font-size:28px; flex-shrink:0; }
+        .address-details .name { font-size:16px; font-weight:700; color:var(--text); margin-bottom:4px; }
+        .address-details .line { font-size:13px; color:var(--text2); line-height:1.6; }
+
+        /* PAYMENT ROW */
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .payment-row .label { color:var(--text2); font-weight:500; }
+        .payment-row .value { font-weight:700; color:var(--text); }
+        .payment-row .value.total { font-size:18px; color:var(--accent); }
+
+        /* BACK BTN */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size:14px; font-weight:600;
+            color:var(--text);
+            cursor:pointer;
+            transition:all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-back:hover { border-color:var(--accent); color:var(--accent); }
+
+        /* NOT FOUND */
+        .not-found {
+            text-align:center; padding:60px 20px;
+        }
+        .not-found .icon { font-size:60px; margin-bottom:16px; display:block; }
+        .not-found h2 { font-size:22px; font-weight:700; color:var(--text); margin-bottom:8px; }
+        .not-found p { font-size:14px; color:var(--text2); margin-bottom:24px; }
+        .not-found a {
+            display:inline-block; padding:12px 28px;
+            background:var(--accent); color:white;
+            border-radius:10px; font-weight:700;
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script>var BASE_PATH = "../../";</script>
+    <script src="../../navbar.js"></script>
+    <script src="../js/orderState.js"></script>
+
+    <main>
+        <div class="breadcrumb">
+            <a href="../index.html">← Your Orders</a>
+            <span>›</span>
+            <span>Track Package</span>
+        </div>
+
+        <div id="track-root"></div>
+    </main>
+
+    <script>
+        // =============================================
+        // TRACKING STAGES DEFINITION
+        // =============================================
+        const STAGES = [
+            {
+                key: 'ordered',
+                label: 'Order Placed',
+                icon: '✔️',
+                doneIcon: '✓',
+                activeIcon: '📋',
+                desc: 'Your order has been placed successfully'
+            },
+            {
+                key: 'confirmed',
+                label: 'Order Confirmed',
+                icon: '✅',
+                doneIcon: '✓',
+                activeIcon: '🏭',
+                desc: 'Seller has confirmed your order and is preparing it'
+            },
+            {
+                key: 'shipped',
+                label: 'Shipped',
+                icon: '📦',
+                doneIcon: '✓',
+                activeIcon: '📦',
+                desc: 'Your package is on its way to the sorting facility'
+            },
+            {
+                key: 'out_for_delivery',
+                label: 'Out for Delivery',
+                icon: '🚚',
+                doneIcon: '✓',
+                activeIcon: '🚚',
+                desc: 'Your delivery agent is on the way with your package'
+            },
+            {
+                key: 'delivered',
+                label: 'Delivered',
+                icon: '🎉',
+                doneIcon: '✓',
+                activeIcon: '🎉',
+                desc: 'Package delivered successfully'
+            }
+        ];
+
+        // Map order status string → stage index (0-based, which stages are DONE)
+        function getCompletedCount(status) {
+            const s = (status || '').toLowerCase();
+            if (s.includes('cancel'))       return 0;
+            if (s.includes('deliver'))      return 5; // all done
+            if (s.includes('out for'))      return 3;
+            if (s.includes('ship'))         return 2;
+            if (s.includes('confirm'))      return 1;
+            return 1; // "Ordered" / "Confirmed" → first step done
+        }
+
+        function getStatusColor(status) {
+            const s = (status || '').toLowerCase();
+            if (s.includes('cancel'))  return { bg:'#fee2e2', color:'#b91c1c' };
+            if (s.includes('deliver')) return { bg:'#d1fae5', color:'#065f46' };
+            if (s.includes('out for')) return { bg:'#dcfce7', color:'#15803d' };
+            if (s.includes('ship'))    return { bg:'#fef9c3', color:'#a16207' };
+            return { bg:'#dbeafe', color:'#1d4ed8' };
+        }
+
+        function getStatusEmoji(status) {
+            const s = (status || '').toLowerCase();
+            if (s.includes('cancel'))  return '❌';
+            if (s.includes('deliver')) return '🎉';
+            if (s.includes('out for')) return '🚚';
+            if (s.includes('ship'))    return '📦';
+            return '✔️';
+        }
+
+        function getStatusMessage(status) {
+            const s = (status || '').toLowerCase();
+            if (s.includes('cancel'))  return 'This order has been cancelled.';
+            if (s.includes('deliver')) return 'Your package was delivered successfully. Enjoy your purchase!';
+            if (s.includes('out for')) return 'Your package is with the delivery agent. Expect it today!';
+            if (s.includes('ship'))    return 'Your package is in transit and heading your way.';
+            return 'Order confirmed! It\'s being prepared for shipment.';
+        }
+
+        function formatPayment(payment) {
+            const map = { upi:'📲 UPI Payment', card:'💳 Credit/Debit Card', netbanking:'🏦 Net Banking', cod:'💵 Cash on Delivery' };
+            return map[payment] || payment || 'Online Payment';
+        }
+
+        // =============================================
+        // FIND ORDER — uses OrderManager (handles all keys)
+        // =============================================
+        function findOrder(id) {
+            return window.OrderManager.getOrderById(id);
+        }
+
+        // =============================================
+        // RENDER
+        // =============================================
+        function render() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            const root = document.getElementById('track-root');
+
+            if (!id) {
+                root.innerHTML = `<div class="glass not-found"><span class="icon">❓</span><h2>No Order ID</h2><p>Invalid tracking link.</p><a href="../index.html">← View Orders</a></div>`;
+                return;
+            }
+
+            const order = findOrder(id);
+            if (!order) {
+                root.innerHTML = `<div class="glass not-found"><span class="icon">📦</span><h2>Order Not Found</h2><p>We couldn't find order #${id}.</p><a href="../index.html">← View Orders</a></div>`;
+                return;
+            }
+
+            // Get data — handle both cart & demo order shapes
+            const status     = order.status || 'Confirmed';
+            const orderId    = order.orderId || order.id;
+            const placedAt   = order.placedAt || order.placedDate;
+            const dateStr    = placedAt
+                ? (typeof placedAt === 'string' && placedAt.includes('T')
+                    ? new Date(placedAt).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' })
+                    : placedAt)
+                : 'Today';
+
+            const total      = order.total ? (typeof order.total === 'number' ? '₹' + order.total.toLocaleString() : order.total) : '—';
+            const isCancelled = status.toLowerCase().includes('cancel');
+
+            // Items
+            const items = order.items || (order.title ? [{ name: order.title, image: order.image, price: null, qty: 1, seller: order.shipTo }] : []);
+            // Address
+            const addr   = order.address;
+            const shipTo = addr ? addr.name : (order.shipTo || 'You');
+
+            // Timeline calculation
+            const completedCount = isCancelled ? 0 : getCompletedCount(status);
+            const { bg: stBg, color: stColor } = getStatusColor(status);
+
+            // ---- Build Timeline HTML ----
+            let timelineHtml = '';
+            STAGES.forEach((stage, idx) => {
+                const isDone   = idx < completedCount;
+                const isActive = idx === completedCount && !isCancelled;
+                const isPending = !isDone && !isActive;
+
+                let dotClass = 'pending';
+                let dotContent = '';
+                if (isDone)   { dotClass = 'done';   dotContent = '✓'; }
+                if (isActive) { dotClass = 'active';  dotContent = '●'; }
+
+                // Date/time for completed steps
+                let stepDate = '';
+                if (isDone || isActive) {
+                    if (idx === 0) stepDate = dateStr;
+                    else if (idx === 1 && isDone) stepDate = 'Order being packed';
+                    else if (idx === 2 && isDone) stepDate = 'In transit';
+                    else if (idx === 3 && isDone) stepDate = 'Out with delivery partner';
+                    else if (idx === 4 && isDone) stepDate = 'Successfully delivered';
+                    else stepDate = 'In progress...';
+                } else {
+                    stepDate = 'Upcoming';
+                }
+
+                // Use order timeline dates if available (demo orders)
+                if (order.timeline && order.timeline[idx]) {
+                    const tStep = order.timeline[idx];
+                    if (tStep.completed && tStep.date) stepDate = tStep.date;
+                }
+
+                timelineHtml += `
+                <div class="timeline-step">
+                    <div class="step-dot ${dotClass}">${dotContent}</div>
+                    <div class="step-content">
+                        <div class="step-title ${isPending ? 'pending' : ''}">
+                            ${stage.label}
+                            ${isActive ? '<span class="step-current-chip">CURRENT</span>' : ''}
+                        </div>
+                        <div class="step-date">${stepDate}</div>
+                        ${(isDone || isActive) ? `<div class="step-sublabel">${stage.desc}</div>` : ''}
+                    </div>
+                </div>`;
+            });
+
+            // If cancelled, add cancelled step
+            if (isCancelled) {
+                timelineHtml = `
+                <div class="timeline-step">
+                    <div class="step-dot done" style="background:#ef4444;border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,0.15);">✓</div>
+                    <div class="step-content">
+                        <div class="step-title">Order Placed</div>
+                        <div class="step-date">${dateStr}</div>
+                    </div>
+                </div>
+                <div class="timeline-step">
+                    <div class="step-dot active" style="background:#ef4444;border-color:#ef4444;animation:none;">✕</div>
+                    <div class="step-content">
+                        <div class="step-title" style="color:#ef4444;">Order Cancelled</div>
+                        <div class="step-date">Refund will be processed in 5-7 business days</div>
+                    </div>
+                </div>`;
+            }
+
+            // Progress line height
+            const progressPct = isCancelled ? 8 : Math.min((completedCount / STAGES.length) * 100, 95);
+
+            // Items HTML
+            let itemsHtml = '';
+            if (items.length) {
+                itemsHtml = `
+                <div class="glass items-section">
+                    <div class="section-title">🛍️ Items in this Order</div>
+                    ${items.map(item => `
+                        <div class="item-row">
+                            <div class="item-emoji">${item.image || '📦'}</div>
+                            <div>
+                                <div class="item-name">${item.name || 'Product'}</div>
+                                <div class="item-meta">Qty: ${item.qty || 1}${item.brand ? ' • ' + item.brand : ''}${item.seller ? ' • Sold by ' + item.seller : ''}</div>
+                            </div>
+                            ${item.price ? `<div class="item-price">₹${(item.price * (item.qty||1)).toLocaleString()}</div>` : ''}
+                        </div>`).join('')}
+                </div>`;
+            }
+
+            // Address HTML
+            let addressHtml = '';
+            if (addr) {
+                addressHtml = `
+                <div class="glass">
+                    <div class="section-title">📍 Delivery Address</div>
+                    <div class="address-card">
+                        <div class="address-icon">🏠</div>
+                        <div class="address-details">
+                            <div class="name">${addr.name}</div>
+                            <div class="line">${addr.phone ? addr.phone + '<br>' : ''}${addr.address}<br>${addr.city}, ${addr.state} — ${addr.pincode}</div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // Payment HTML
+            let paymentHtml = '';
+            if (order.payment || order.total) {
+                paymentHtml = `
+                <div class="glass">
+                    <div class="section-title">💳 Payment Summary</div>
+                    ${order.payment ? `<div class="payment-row"><span class="label">Payment Method</span><span class="value">${formatPayment(order.payment)}</span></div>` : ''}
+                    ${order.subtotal ? `<div class="payment-row"><span class="label">Subtotal</span><span class="value">₹${order.subtotal.toLocaleString()}</span></div>` : ''}
+                    ${order.gst ? `<div class="payment-row"><span class="label">GST (18%)</span><span class="value">₹${order.gst.toLocaleString()}</span></div>` : ''}
+                    ${order.shipping === 0 ? `<div class="payment-row"><span class="label">Delivery</span><span class="value" style="color:var(--green)">FREE</span></div>` : ''}
+                    <div class="payment-row"><span class="label">Total Paid</span><span class="value total">${total}</span></div>
+                </div>`;
+            }
+
+            // RENDER EVERYTHING
+            root.innerHTML = `
+                <!-- ORDER HEADER -->
+                <div class="glass">
+                    <div class="order-meta">
+                        <div class="meta-block">
+                            <span class="meta-label">Order ID</span>
+                            <span class="meta-value">${orderId}</span>
+                        </div>
+                        <div class="meta-block">
+                            <span class="meta-label">Placed On</span>
+                            <span class="meta-value">${dateStr}</span>
+                        </div>
+                        <div class="meta-block">
+                            <span class="meta-label">Deliver To</span>
+                            <span class="meta-value">${shipTo}</span>
+                        </div>
+                        <div class="meta-block">
+                            <span class="meta-label">Total</span>
+                            <span class="meta-value">${total}</span>
+                        </div>
+                    </div>
+
+                    <!-- STATUS HERO -->
+                    <div class="status-hero">
+                        <div class="status-icon-big">${getStatusEmoji(status)}</div>
+                        <div class="status-hero-text">
+                            <h2>${status}</h2>
+                            <p>${getStatusMessage(status)}</p>
+                            <span class="status-badge-big" style="background:${stBg};color:${stColor};">
+                                ${status}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- TIMELINE -->
+                    <div class="timeline-wrap" id="timeline-wrap">
+                        <div class="timeline-progress-line" id="progress-line" style="height:0;"></div>
+                        ${timelineHtml}
+                    </div>
+
+                    <a href="../index.html" class="btn-back">← Back to Orders</a>
+                </div>
+
+                <!-- ITEMS -->
+                ${itemsHtml}
+
+                <!-- ADDRESS -->
+                ${addressHtml}
+
+                <!-- PAYMENT -->
+                ${paymentHtml}
+            `;
+
+            // Animate the progress line
+            requestAnimationFrame(() => {
+                const wrap = document.getElementById('timeline-wrap');
+                const line = document.getElementById('progress-line');
+                if (wrap && line) {
+                    const wrapH = wrap.offsetHeight - 20;
+                    const targetH = Math.round((progressPct / 100) * wrapH);
+                    setTimeout(() => { line.style.height = targetH + 'px'; }, 100);
+                }
+            });
+        }
+
+        render();
+    </script>
+</body>
+</html>
